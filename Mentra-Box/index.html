@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Mentra-Box | Block Tower</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Poppins:wght@400;600;800;900&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: { sans: ['Poppins', 'Cairo', 'sans-serif'] },
+            colors: { brandBlue: '#00f2fe', brandPurple: '#4facfe' }
+          }
+        }
+      }
+    </script>
+
+    <!-- Original Game CSS -->
+    <link rel="stylesheet" href="style.css" />
+
+    <!-- External Libraries required for the game -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r83/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/latest/TweenMax.min.js"></script>
+
+    <!-- Custom Integration Styles -->
+    <style>
+        html, body { 
+            overscroll-behavior: none; 
+            touch-action: none; /* منع زوم الموبايل */
+            margin: 0; padding: 0;
+        }
+        body { transition: background-color 0.3s ease, color 0.3s ease; }
+        html[lang="ar"] body { font-family: 'Cairo', sans-serif !important; }
+
+        .glass-btn {
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .dark .glass-btn {
+            background: rgba(0, 0, 0, 0.4);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        /* ==========================================
+           تهيئة الحاوية ثلاثية الأبعاد 3D Container
+        ============================================= */
+        .game-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            height: 600px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background-color: #0f172a; /* لون خلفية احتياطي */
+        }
+
+        /* إجبار عناصر اللعبة الأصلية على البقاء داخل الإطار */
+        #container {
+            position: absolute !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 100% !important;
+            height: 100% !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+
+        #game {
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        #game canvas {
+            display: block;
+            width: 100% !important;
+            height: 100% !important;
+            outline: none;
+        }
+
+        /* تعديلات شاشات الموبايل */
+        @media (max-width: 600px) {
+            .game-wrapper { height: 450px; }
+        }
+    </style>
+</head>
+
+<body class="bg-gray-100 dark:bg-slate-900 text-gray-900 dark:text-gray-100 min-h-screen flex flex-col items-center p-2 sm:p-4 relative">
+
+    <!-- ================= Navbar ================= -->
+    <div class="w-full max-w-[500px] flex justify-between items-center mb-4 z-50">
+        <a href="../index.html" class="glass-btn px-4 py-2 rounded-xl shadow-md hover:scale-105 transition-all font-bold text-sm flex items-center gap-2">
+            <span>⬅</span> <span id="t-backBtn">Hub</span>
+        </a>
+        <div class="flex gap-2">
+            <button onclick="toggleLanguage()" id="langSwitcherBtn" class="glass-btn px-4 py-2 rounded-xl shadow-md font-bold text-sm hover:scale-105 transition-transform">AR</button>
+            <button onclick="toggleTheme()" id="themeToggleBtn" class="glass-btn w-10 h-10 flex items-center justify-center rounded-xl shadow-md text-xl hover:scale-105 transition-transform">🌙</button>
+        </div>
+    </div>
+
+    <!-- ================= Player Profile Badge ================= -->
+    <div id="userProfileBadge" class="hidden w-full max-w-[500px] flex justify-between items-center glass-btn p-3 sm:p-4 rounded-2xl shadow-lg mb-4 z-50">
+        <div class="flex items-center gap-3">
+            <span id="displayAvatar" class="text-3xl bg-white dark:bg-slate-800 p-2 rounded-full shadow-inner border border-gray-300 dark:border-gray-700">👤</span>
+            <div>
+                <h2 id="displayName" class="font-black text-lg uppercase bg-clip-text text-transparent bg-gradient-to-r from-teal-400 to-brandBlue">Player</h2>
+                <p id="t-bestScoreLabel" class="text-[10px] font-bold text-gray-500 uppercase tracking-widest">HIGHEST TOWER (XP): <span id="bestScoreDisplay" class="text-teal-500 text-sm">0</span></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= Game Container ================= -->
+    <div class="game-wrapper rounded-3xl shadow-[0_0_30px_rgba(20,184,166,0.3)] border-4 border-teal-700 dark:border-teal-900 relative">
+        <!-- Original Game Elements -->
+        <div id="container">
+            <div id="game"></div>
+            <div id="score">0</div>
+            <div id="instructions">Click (or press the spacebar) to place the block</div>
+            <div class="game-over">
+                <h2 id="t-gameOver">Game Over</h2>
+                <p id="t-gameMsg">You did great, you're the best.</p>
+                <p id="t-gameRestart">Click or spacebar to start again</p>
+            </div>
+            <div class="game-ready">
+                <div id="start-button">Start</div>
+                <div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer Credit -->
+    <footer class="mt-4 text-[10px] text-gray-400 font-bold tracking-wider uppercase">Project By: TomNgo03 & MentraSuite</footer>
+
+    <!-- ================= Onboarding Modal ================= -->
+    <div id="onboardingModal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-[100] flex items-center justify-center hidden px-4">
+        <div class="bg-white/95 dark:bg-slate-900 border border-gray-200 dark:border-slate-700 p-8 rounded-3xl shadow-2xl w-full max-w-sm text-center">
+            <h2 id="modalTitle" class="text-3xl font-black mb-2 bg-gradient-to-r from-teal-400 to-brandBlue bg-clip-text text-transparent">Mentra-Box</h2>
+            <p id="modalSub" class="text-gray-500 dark:text-slate-400 mb-6 text-sm">Create profile to save scores</p>
+            
+            <div class="mb-4 text-left">
+                <label class="block text-sm font-bold mb-2 dark:text-white" id="modalNameText">Player Name:</label>
+                <input type="text" id="playerName" dir="ltr" class="w-full bg-gray-100 dark:bg-slate-800 border border-gray-300 dark:border-slate-600 text-gray-900 dark:text-white px-4 py-3 rounded-xl focus:outline-none focus:border-teal-500 text-center font-bold">
+            </div>
+            
+            <div class="mb-6 text-left">
+                <label id="modalAvatarText" class="block text-sm font-bold mb-2 dark:text-white">Choose Avatar:</label>
+                <div class="flex justify-center gap-2 flex-wrap" id="avatarContainer"></div>
+            </div>
+
+            <button onclick="saveProfileData()" id="modalStartBtn" class="w-full bg-gradient-to-r from-teal-500 to-brandBlue text-white font-black py-3 rounded-xl shadow-lg transform hover:-translate-y-1 transition">
+                BUILD TOWER 🚀
+            </button>
+        </div>
+    </div>
+
+    <!-- ================= Original Game Script ================= -->
+    <script src="app.js" async></script>
+
+    <!-- ================= MentraSuite Integration Script ================= -->
+    <script>
+        /* 1. Theme Management */
+        const htmlEl = document.documentElement;
+        const themeBtn = document.getElementById('themeToggleBtn');
+        let currentTheme = localStorage.getItem('MentraSuite_Theme') || 'dark';
+
+        function applyTheme(theme) {
+            if (theme === 'dark') {
+                htmlEl.classList.add('dark');
+                themeBtn.innerText = '☀️';
+            } else {
+                htmlEl.classList.remove('dark');
+                themeBtn.innerText = '🌙';
+            }
+        }
+
+        function toggleTheme() {
+            currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            localStorage.setItem('MentraSuite_Theme', currentTheme);
+            applyTheme(currentTheme);
+        }
+        applyTheme(currentTheme);
+
+        /* 2. Language Management */
+        const translations = {
+            en: {
+                dir: "ltr", switchBtn: "عربي", backBtn: "Hub",
+                modalTitle: "Mentra-Box", modalSub: "Create profile to save scores",
+                modalNameText: "Player Name:", modalAvatarText: "Choose Avatar:", modalStart: "BUILD TOWER 🚀",
+                bestScoreLabel: "HIGHEST TOWER (XP): ",
+                inst: "Click (or spacebar) to place the block",
+                goTitle: "Game Over", goMsg: "You did great, you're the best.", goRes: "Click or spacebar to start again",
+                startBtn: "Start"
+            },
+            ar: {
+                dir: "rtl", switchBtn: "EN", backBtn: "الرئيسية",
+                modalTitle: "مينترا - الصندوق", modalSub: "أنشئ حساب لحفظ نتيجتك",
+                modalNameText: "اسم اللاعب:", modalAvatarText: "اختر الأفاتار:", modalStart: "ابنِ البرج 🚀",
+                bestScoreLabel: "أعلى برج (XP): ",
+                inst: "اضغط على الشاشة (أو مسافة) لوضع المكعب",
+                goTitle: "انتهت اللعبة", goMsg: "عمل رائع! لقد أبليت حسناً.", goRes: "اضغط للبدء من جديد",
+                startBtn: "ابدأ"
+            }
+        };
+
+        let currentLang = localStorage.getItem("MentraSuite_Lang") || "en";
+
+        function applyLanguage(lang) {
+            const t = translations[lang];
+            htmlEl.lang = lang; htmlEl.dir = t.dir;
+            
+            document.getElementById("langSwitcherBtn").innerText = t.switchBtn;
+            document.getElementById("t-backBtn").innerText = t.backBtn;
+            
+            document.getElementById("modalTitle").innerText = t.modalTitle;
+            document.getElementById("modalSub").innerText = t.modalSub;
+            document.getElementById("modalNameText").innerText = t.modalNameText;
+            document.getElementById("modalAvatarText").innerText = t.modalAvatarText;
+            document.getElementById("modalStartBtn").innerText = t.modalStart;
+            
+            // In-Game Texts
+            document.getElementById("instructions").innerText = t.inst;
+            document.getElementById("t-gameOver").innerText = t.goTitle;
+            document.getElementById("t-gameMsg").innerText = t.goMsg;
+            document.getElementById("t-gameRestart").innerText = t.goRes;
+            document.getElementById("start-button").innerText = t.startBtn;
+
+            document.getElementById("t-bestScoreLabel").innerHTML = `${t.bestScoreLabel} <span id="bestScoreDisplay" class="text-teal-500 font-black text-sm">${dbBestScore}</span>`;
+        }
+
+        function toggleLanguage() {
+            currentLang = currentLang === "en" ? "ar" : "en";
+            localStorage.setItem("MentraSuite_Lang", currentLang);
+            applyLanguage(currentLang);
+        }
+
+        /* 3. Avatars Setup */
+        const avatars = ['😎', '🤖', '👻', '👽', '🐱‍👤', '🦁', '🦊', '🐼'];
+        let selectedAvatar = '🤖'; 
+        const avatarContainer = document.getElementById('avatarContainer');
+        
+        avatars.forEach(emoji => {
+            const btn = document.createElement('button');
+            btn.className = `avatar-btn w-10 h-10 text-xl bg-gray-200 dark:bg-slate-700 border-2 border-transparent rounded-lg flex items-center justify-center transition cursor-pointer ${emoji === selectedAvatar ? 'border-teal-500 bg-teal-100 dark:bg-teal-900 scale-110' : ''}`;
+            btn.innerText = emoji;
+            btn.onclick = () => {
+                document.querySelectorAll('.avatar-btn').forEach(b => {
+                    b.classList.remove('border-teal-500', 'bg-teal-100', 'dark:bg-teal-900', 'scale-110');
+                });
+                btn.classList.add('border-teal-500', 'bg-teal-100', 'dark:bg-teal-900', 'scale-110');
+                selectedAvatar = emoji;
+            };
+            avatarContainer.appendChild(btn);
+        });
+
+        /* 4. IndexedDB & Profile Management */
+        const dbName = "MentraSuite_DB";
+        const storeName = "UserData";
+        let db;
+        let dbBestScore = 0;
+
+        const request = indexedDB.open(dbName, 2);
+
+        request.onupgradeneeded = function(event) {
+            db = event.target.result;
+            if (!db.objectStoreNames.contains(storeName)) {
+                db.createObjectStore(storeName, { keyPath: "id" });
+            }
+        };
+
+        request.onsuccess = function(event) {
+            db = event.target.result;
+            checkUserProfile();
+            applyLanguage(currentLang);
+        };
+
+        function checkUserProfile() {
+            const transaction = db.transaction([storeName], "readonly");
+            const store = transaction.objectStore(storeName);
+            const profileReq = store.get("profile");
+            
+            profileReq.onsuccess = function() {
+                if (profileReq.result && profileReq.result.name) {
+                    showProfile(profileReq.result.name, profileReq.result.avatar);
+                    loadBestScore();
+                } else {
+                    document.getElementById('onboardingModal').classList.remove('hidden');
+                }
+            };
+        }
+
+        function saveProfileData() {
+            const nameInput = document.getElementById('playerName').value.trim();
+            if(!nameInput) return alert(currentLang === 'ar' ? "الرجاء إدخال اسمك!" : "Please enter your name!");
+
+            const transaction = db.transaction([storeName], "readwrite");
+            const store = transaction.objectStore(storeName);
+            store.put({ id: "profile", name: nameInput, avatar: selectedAvatar });
+            
+            document.getElementById('onboardingModal').classList.add('hidden');
+            showProfile(nameInput, selectedAvatar);
+        }
+
+        function showProfile(name, avatar) {
+            document.getElementById('displayName').innerText = name;
+            document.getElementById('displayAvatar').innerText = avatar;
+            document.getElementById('userProfileBadge').classList.remove('hidden');
+            document.getElementById('userProfileBadge').classList.add('flex');
+        }
+
+        /* 5. Score Extraction & Syncing for Block Tower */
+        function loadBestScore() {
+            const transaction = db.transaction([storeName], "readonly");
+            const store = transaction.objectStore(storeName);
+            // المعرف مطابق لما في الصفحة الرئيسية (box_best_score)
+            const scoreReq = store.get("box_best_score");
+
+            scoreReq.onsuccess = function() {
+                if (scoreReq.result) {
+                    dbBestScore = parseInt(scoreReq.result.value) || 0;
+                    document.getElementById('bestScoreDisplay').innerText = dbBestScore;
+                }
+            };
+        }
+
+        function saveScoreToDB(score) {
+            if (!db || score <= dbBestScore) return;
+            dbBestScore = score;
+            document.getElementById('bestScoreDisplay').innerText = dbBestScore;
+            
+            const transaction = db.transaction([storeName], "readwrite");
+            const store = transaction.objectStore(storeName);
+            store.put({ id: "box_best_score", value: score });
+        }
+
+        /*
+         * بما أن اللعبة لا تحفظ السكور في localStorage بل تكتفي بعرضه في ديف <div id="score">0</div>
+         * سنقوم بعمل مراقب ذكي يقرأ الرقم المعروض في هذه الخانة أثناء اللعب بشكل حي
+         */
+        setInterval(() => {
+            try {
+                let currentScoreText = document.getElementById('score').innerText;
+                let currentScore = parseInt(currentScoreText);
+                if (!isNaN(currentScore) && currentScore > dbBestScore) {
+                    saveScoreToDB(currentScore);
+                }
+            } catch(e) { }
+        }, 1000); // تحديث كل ثانية
+
+    </script>
+</body>
+</html>

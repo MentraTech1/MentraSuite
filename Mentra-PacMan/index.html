@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" class="dark">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Pac-Man 2026 | MentraSuite</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: { neonYellow: '#fde047', neonBlue: '#3b82f6' },
+            boxShadow: {
+              'glow-yellow': '0 0 15px rgba(253, 224, 71, 0.6)',
+              'glow-blue': '0 0 15px rgba(59, 130, 246, 0.5)'
+            }
+          }
+        }
+      }
+    </script>
+    <link rel="stylesheet" href="style.css">
+    <style>
+      /* منع الاهتزاز والزوم تماماً */
+      html, body { overscroll-behavior: none; touch-action: none; overflow: hidden; height: 100dvh; }
+      
+      .control-btn {
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .dark .control-btn { background: rgba(0, 0, 0, 0.5); border-color: rgba(59, 130, 246, 0.4); }
+      .control-btn:active { transform: scale(0.85); background: rgba(253, 224, 71, 0.5); }
+      
+      /* ضمان أن المتاهة مربعة دائماً ولا تخرج عن الشاشة */
+      .game-wrapper {
+        aspect-ratio: 1 / 1;
+        max-height: 55vh; /* تمنع اللعبة من احتلال كل الشاشة طولياً */
+        touch-action: none; /* تفعيل السحب Swipe على اللوحة */
+      }
+      
+      /* --- [ الحل الحاسم لخروج الخريطة ] --- */
+      /* إجبار الحاوية على التقسيم المتساوي لـ 28 عمود وصف بنسبة 100% */
+      .grid {
+        display: grid !important;
+        grid-template-columns: repeat(28, 1fr) !important;
+        grid-template-rows: repeat(28, 1fr) !important;
+        width: 100% !important;
+        height: 100% !important;
+        margin: 0 auto;
+      }
+      .grid div {
+        width: 100%;
+        height: 100%;
+        box-sizing: border-box;
+      }
+      /* ------------------------------------- */
+
+      /* أضف هذا للـ CSS الخاص بك لضمان ظهور الشخصية دائماً */
+      .game-container {
+        position: relative;
+      }
+
+      /* الشخصية تتحرك كطبقة مستقلة */
+      .pac-man-entity {
+        position: absolute;
+        width: 20px; /* اضبطها حسب حجم المربع عندك */
+        height: 20px;
+        background-color: yellow;
+        border-radius: 50%;
+        z-index: 100;
+        transition: left 0.1s linear, top 0.1s linear;
+      }
+
+      /* إخفاء النقطة فقط وليس المربع */
+      .dot-eaten {
+        background: none !important;
+      }
+
+    </style>
+  </head>
+  
+  <body class="bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] bg-gray-100 dark:bg-gray-900 text-gray-900 dark:text-gray-100 transition-colors duration-300 flex flex-col items-center justify-start sm:justify-center p-2 w-full">
+    
+    <div class="w-full max-w-[500px] flex justify-between items-center mb-2 z-50 mt-1 sm:mt-0">
+      <a href="../index.html" class="px-3 py-1.5 bg-white/50 dark:bg-black/40 backdrop-blur-md border border-gray-200 dark:border-white/20 rounded-xl shadow-sm hover:bg-white/80 transition-all font-bold text-xs sm:text-sm flex items-center gap-2">
+        <span>⬅</span> <span id="t-backBtn">Hub</span>
+      </a>
+      <div class="flex gap-2">
+        <button id="langToggle" class="px-3 py-1.5 bg-white/50 dark:bg-black/40 backdrop-blur-md border border-gray-200 dark:border-white/20 rounded-xl shadow-sm font-bold text-xs sm:text-sm">AR</button>
+        <button id="themeToggle" class="w-8 h-8 flex items-center justify-center bg-white/50 dark:bg-black/40 backdrop-blur-md border border-gray-200 dark:border-white/20 rounded-xl shadow-sm text-sm">🌓</button>
+      </div>
+    </div>
+
+    <div id="playerInfoBar" class="hidden w-full max-w-[500px] flex justify-between items-center bg-white/70 dark:bg-black/60 backdrop-blur-xl border border-white/20 p-2 sm:p-3 rounded-2xl shadow-md mb-2 transition-all">
+      <div class="flex items-center gap-2">
+        <span id="displayAvatar" class="text-2xl sm:text-3xl bg-gray-200 dark:bg-gray-800 p-1.5 rounded-full shadow-inner border border-gray-300 dark:border-gray-700">👤</span>
+        <div>
+          <h2 id="displayName" class="font-bold text-sm sm:text-lg uppercase text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-purple-600 dark:from-yellow-300 dark:to-yellow-500 truncate max-w-[100px] sm:max-w-[150px]">Player</h2>
+          <p class="text-[9px] sm:text-[10px] font-bold text-gray-600 dark:text-gray-400"><span id="t-highScore">BEST:</span> <span id="highScore" class="text-yellow-500">0</span></p>
+        </div>
+      </div>
+      <div class="text-right">
+        <h3 id="t-currentScore" class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">SCORE</h3>
+        <span id="score" class="text-2xl sm:text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-green-500 to-emerald-600">0</span>
+      </div>
+    </div>
+
+    <div id="swipeArea" class="game-wrapper relative bg-black/90 backdrop-blur-md p-1.5 rounded-xl shadow-xl dark:shadow-glow-blue border-2 border-gray-400 dark:border-gray-700 w-full max-w-[500px] flex items-center justify-center overflow-hidden">
+      <div class="grid w-full h-full rounded border border-gray-800/50"></div>
+    </div>
+    
+    <p class="text-[10px] text-gray-500 mt-2 sm:hidden font-bold">Swipe on board to move!</p>
+
+    <div id="mobile-controls" class="flex flex-col items-center mt-2 gap-1 sm:hidden w-full max-w-[250px]">
+      <button id="btn-up" class="control-btn w-12 h-12 rounded-full text-2xl flex items-center justify-center">⬆️</button>
+      <div class="flex justify-between w-full px-6">
+        <button id="btn-left" class="control-btn w-12 h-12 rounded-full text-2xl flex items-center justify-center">⬅️</button>
+        <button id="btn-right" class="control-btn w-12 h-12 rounded-full text-2xl flex items-center justify-center">➡️</button>
+      </div>
+      <button id="btn-down" class="control-btn w-12 h-12 rounded-full text-2xl flex items-center justify-center">⬇️</button>
+    </div>
+
+    <div id="startModal" class="fixed inset-0 bg-black/90 backdrop-blur-md items-center justify-center z-[100] px-4 hidden">
+      <div class="bg-white/95 dark:bg-slate-900 border border-gray-200 dark:border-gray-700 p-6 rounded-3xl shadow-2xl max-w-sm w-full text-center relative">
+        <h1 class="text-4xl font-black mb-4 text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 to-yellow-600">PAC-MAN</h1>
+        <div class="mb-4 text-left">
+          <label class="block text-xs font-bold mb-1 dark:text-gray-300">Player Name:</label>
+          <input type="text" id="playerNameInput" dir="ltr" class="w-full p-3 rounded-xl border bg-gray-50 dark:bg-gray-800 text-black dark:text-white focus:outline-none focus:border-yellow-400 text-center font-bold">
+        </div>
+        <div class="mb-6 text-left">
+          <label class="block text-xs font-bold mb-1 dark:text-gray-300">Avatar:</label>
+          <div class="flex justify-center gap-3" id="avatarSelection">
+            <button class="avatar-btn text-2xl p-2 rounded-lg bg-gray-200 dark:bg-gray-800" data-avatar="😎">😎</button>
+            <button class="avatar-btn text-2xl p-2 rounded-lg bg-gray-200 dark:bg-gray-800" data-avatar="🤖">🤖</button>
+            <button class="avatar-btn text-2xl p-2 rounded-lg bg-gray-200 dark:bg-gray-800" data-avatar="👻">👻</button>
+          </div>
+        </div>
+        <button id="startGameBtn" class="w-full bg-yellow-400 hover:bg-yellow-500 text-black font-black py-3 rounded-xl shadow-lg transform active:scale-95 transition">START GAME</button>
+      </div>
+    </div>
+
+    <div id="gameOverModal" class="fixed inset-0 bg-black/90 backdrop-blur-md items-center justify-center z-[100] hidden">
+        <div class="text-center">
+            <h1 id="gameResultTitle" class="text-5xl sm:text-6xl font-black text-red-500 mb-2 drop-shadow-lg">GAME OVER</h1>
+            <p class="text-white text-lg sm:text-xl mb-6">Score: <span id="finalScore" class="text-yellow-400 font-bold">0</span></p>
+            <button onclick="location.reload()" class="bg-yellow-400 text-black font-black px-8 py-3 rounded-full hover:scale-105 active:scale-95 transition-transform shadow-[0_0_15px_rgba(253,224,71,0.5)]">PLAY AGAIN</button>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>

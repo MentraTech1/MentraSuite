@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" class="dark">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Mentra-Bird | MentraSuite</title>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Poppins:wght@400;600;800;900&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: { sans: ['Poppins', 'Cairo', 'sans-serif'] },
+            colors: { brandBlue: '#00f2fe', brandPurple: '#4facfe' }
+          }
+        }
+      }
+    </script>
+
+    <!-- Original CSS & Meta -->
+    <link rel="stylesheet" type="text/css" media="screen" href="index.css">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+
+<style>
+ <style>
+    /* قفل المتصفح تماماً مع السماح للجافا سكريبت بالتقاط حركات اليد برمجياً */
+    html, body { 
+        overscroll-behavior: none !important; 
+        touch-action: none !important; 
+        overflow: hidden !important; 
+    }
+    body { transition: background-color 0.3s ease, color 0.3s ease; }
+    html[lang="ar"] body { font-family: 'Cairo', sans-serif !important; }
+
+    /* الحاوية الطولية المثالية للعبة */
+    .game-wrapper {
+        position: relative;
+        width: 100% !important;
+        max-width: 400px;
+        height: 400px !important;
+        background-color: #71c5cf;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 1.5rem;
+    }
+
+    #screen {
+        width: 100% !important;
+        height: 100% !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+    }
+
+    #screen canvas {
+        width: 100% !important;
+        height: 100% !important;
+        object-fit: contain !important;
+        image-rendering: pixelated;
+        image-rendering: crisp-edges;
+    }
+
+    input[type="text"] { font-size: 16px !important; }
+    .glass-btn { background: rgba(255, 255, 255, 0.5); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.2); }
+    .dark .glass-btn { background: rgba(0, 0, 0, 0.4); border-color: rgba(255, 255, 255, 0.1); }
+</style>
+    </style>
+</head>
+
+<body class="bg-gray-100 dark:bg-slate-900 text-gray-900 dark:text-gray-100 min-h-screen flex flex-col items-center p-2 sm:p-4">
+
+    <!-- ================= Navbar ================= -->
+    <div class="w-full max-w-[500px] flex justify-between items-center mb-4 z-50">
+        <a href="../index.html" class="glass-btn px-4 py-2 rounded-xl shadow-md hover:scale-105 transition-all font-bold text-sm flex items-center gap-2">
+            <span>⬅</span> <span id="t-backBtn">Hub</span>
+        </a>
+        <div class="flex gap-2">
+            <button onclick="toggleLanguage()" id="langSwitcherBtn" class="glass-btn px-4 py-2 rounded-xl shadow-md font-bold text-sm hover:scale-105 transition-transform">AR</button>
+            <button onclick="toggleTheme()" id="themeToggleBtn" class="glass-btn w-10 h-10 flex items-center justify-center rounded-xl shadow-md text-xl hover:scale-105 transition-transform">🌙</button>
+        </div>
+    </div>
+
+    <!-- ================= Player Profile Badge ================= -->
+    <div id="userProfileBadge" class="hidden w-full max-w-[500px] flex justify-between items-center glass-btn p-3 sm:p-4 rounded-2xl shadow-lg mb-4">
+        <div class="flex items-center gap-3">
+            <span id="displayAvatar" class="text-3xl bg-white dark:bg-slate-800 p-2 rounded-full shadow-inner border border-gray-300 dark:border-gray-700">👤</span>
+            <div>
+                <h2 id="displayName" class="font-black text-lg uppercase bg-clip-text text-transparent bg-gradient-to-r from-brandPurple to-brandBlue">Player</h2>
+                <p id="t-bestScoreLabel" class="text-[10px] font-bold text-gray-500 uppercase tracking-widest">PIPES CLEARED (XP): <span id="bestScoreDisplay" class="text-brandBlue text-sm">0</span></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= Game Container ================= -->
+    <div class="w-full max-w-[500px] rounded-3xl shadow-2xl border-4 border-gray-300 dark:border-gray-700 relative game-wrapper">
+        <!-- Canvas placeholder (MelonJS will inject here) -->
+        <div id="screen" class="w-full h-full flex justify-center items-center"></div>
+    </div>
+
+    <p id="t-instruction" class="text-xs font-bold text-gray-500 uppercase mt-4 text-center">Tap the game area to flap and fly!</p>
+
+    <!-- ================= Onboarding Modal ================= -->
+    <div id="onboardingModal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-[100] flex items-center justify-center hidden px-4">
+        <div class="bg-white/95 dark:bg-slate-900 border border-gray-200 dark:border-slate-700 p-8 rounded-3xl shadow-2xl w-full max-w-sm text-center">
+            <h2 id="modalTitle" class="text-3xl font-black mb-2 bg-gradient-to-r from-brandPurple to-brandBlue bg-clip-text text-transparent">Mentra-Bird</h2>
+            <p id="modalSub" class="text-gray-500 dark:text-slate-400 mb-6 text-sm">Create profile to save scores</p>
+            
+            <div class="mb-4 text-left">
+                <label class="block text-sm font-bold mb-2 dark:text-white" id="modalNameText">Player Name:</label>
+                <input type="text" id="playerName" dir="ltr" class="w-full bg-gray-100 dark:bg-slate-800 border border-gray-300 dark:border-slate-600 text-gray-900 dark:text-white px-4 py-3 rounded-xl focus:outline-none focus:border-brandBlue text-center font-bold">
+            </div>
+            
+            <div class="mb-6 text-left">
+                <label id="modalAvatarText" class="block text-sm font-bold mb-2 dark:text-white">Choose Avatar:</label>
+                <div class="flex justify-center gap-2 flex-wrap" id="avatarContainer"></div>
+            </div>
+
+            <button onclick="saveProfileData()" id="modalStartBtn" class="w-full bg-gradient-to-r from-brandPurple to-brandBlue text-white font-black py-3 rounded-xl shadow-lg transform hover:-translate-y-1 transition">
+                START PLAYING 🚀
+            </button>
+        </div>
+    </div>
+
+    <!-- ================= Original Game Scripts ================= -->
+    <script type="text/javascript" src="js/melonJS-min.js" ></script>
+    <script type="text/javascript" src="build/clumsy-min.js" ></script>
+    <script type="text/javascript">
+        window.onReady(function onReady() {
+            game.onload();
+        });
+    </script>
+
+    <!-- ================= MentraSuite Integration Script ================= -->
+    <script>
+        /* 1. Theme Management */
+        const htmlEl = document.documentElement;
+        const themeBtn = document.getElementById('themeToggleBtn');
+        let currentTheme = localStorage.getItem('MentraSuite_Theme') || 'dark';
+
+        function applyTheme(theme) {
+            if (theme === 'dark') {
+                htmlEl.classList.add('dark');
+                themeBtn.innerText = '☀️';
+            } else {
+                htmlEl.classList.remove('dark');
+                themeBtn.innerText = '🌙';
+            }
+        }
+
+        function toggleTheme() {
+            currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            localStorage.setItem('MentraSuite_Theme', currentTheme);
+            applyTheme(currentTheme);
+        }
+        applyTheme(currentTheme);
+
+        /* 2. Language Management */
+        const translations = {
+            en: {
+                dir: "ltr", switchBtn: "عربي", backBtn: "Hub",
+                instruction: "Tap the game area to flap and fly!",
+                modalTitle: "Mentra-Bird", modalSub: "Create profile to save scores",
+                modalNameText: "Player Name:", modalAvatarText: "Choose Avatar:", modalStart: "START PLAYING 🚀",
+                bestScoreLabel: "PIPES CLEARED (XP): "
+            },
+            ar: {
+                dir: "rtl", switchBtn: "EN", backBtn: "الرئيسية",
+                instruction: "المس مساحة اللعبة لكي تطير وتتفادى الأنابيب!",
+                modalTitle: "مينترا - الطائر", modalSub: "أنشئ حساب لحفظ نتيجتك",
+                modalNameText: "اسم اللاعب:", modalAvatarText: "اختر الأفاتار:", modalStart: "ابدأ اللعب 🚀",
+                bestScoreLabel: "الأنابيب المتخطاة (XP): "
+            }
+        };
+
+        let currentLang = localStorage.getItem("MentraSuite_Lang") || "en";
+
+        function applyLanguage(lang) {
+            const t = translations[lang];
+            htmlEl.lang = lang; htmlEl.dir = t.dir;
+            
+            document.getElementById("langSwitcherBtn").innerText = t.switchBtn;
+            document.getElementById("t-backBtn").innerText = t.backBtn;
+            document.getElementById("t-instruction").innerText = t.instruction;
+            document.getElementById("modalTitle").innerText = t.modalTitle;
+            document.getElementById("modalSub").innerText = t.modalSub;
+            document.getElementById("modalNameText").innerText = t.modalNameText;
+            document.getElementById("modalAvatarText").innerText = t.modalAvatarText;
+            document.getElementById("modalStartBtn").innerText = t.modalStart;
+            
+            document.getElementById("t-bestScoreLabel").innerHTML = `${t.bestScoreLabel} <span id="bestScoreDisplay" class="text-brandBlue text-sm font-black">${dbBestScore}</span>`;
+        }
+
+        function toggleLanguage() {
+            currentLang = currentLang === "en" ? "ar" : "en";
+            localStorage.setItem("MentraSuite_Lang", currentLang);
+            applyLanguage(currentLang);
+        }
+
+        /* 3. Avatars Setup */
+        const avatars = ['😎', '🤖', '👻', '👽', '🐱‍👤', '🦁', '🦊', '🐼'];
+        let selectedAvatar = '🤖'; 
+        const avatarContainer = document.getElementById('avatarContainer');
+        
+        avatars.forEach(emoji => {
+            const btn = document.createElement('button');
+            btn.className = `avatar-btn w-10 h-10 text-xl bg-gray-200 dark:bg-slate-700 border-2 border-transparent rounded-lg flex items-center justify-center transition cursor-pointer ${emoji === selectedAvatar ? 'border-brandBlue bg-blue-100 dark:bg-blue-900 scale-110' : ''}`;
+            btn.innerText = emoji;
+            btn.onclick = () => {
+                document.querySelectorAll('.avatar-btn').forEach(b => {
+                    b.classList.remove('border-brandBlue', 'bg-blue-100', 'dark:bg-blue-900', 'scale-110');
+                });
+                btn.classList.add('border-brandBlue', 'bg-blue-100', 'dark:bg-blue-900', 'scale-110');
+                selectedAvatar = emoji;
+            };
+            avatarContainer.appendChild(btn);
+        });
+
+        /* 4. IndexedDB & Profile Management */
+        const dbName = "MentraSuite_DB";
+        const storeName = "UserData";
+        let db;
+        let dbBestScore = 0;
+
+        const request = indexedDB.open(dbName, 2);
+
+        request.onupgradeneeded = function(event) {
+            db = event.target.result;
+            if (!db.objectStoreNames.contains(storeName)) {
+                db.createObjectStore(storeName, { keyPath: "id" });
+            }
+        };
+
+        request.onsuccess = function(event) {
+            db = event.target.result;
+            checkUserProfile();
+            applyLanguage(currentLang);
+        };
+
+        function checkUserProfile() {
+            const transaction = db.transaction([storeName], "readonly");
+            const store = transaction.objectStore(storeName);
+            const profileReq = store.get("profile");
+            
+            profileReq.onsuccess = function() {
+                if (profileReq.result && profileReq.result.name) {
+                    showProfile(profileReq.result.name, profileReq.result.avatar);
+                    loadBestScore();
+                } else {
+                    document.getElementById('onboardingModal').classList.remove('hidden');
+                }
+            };
+        }
+
+        function saveProfileData() {
+            const nameInput = document.getElementById('playerName').value.trim();
+            if(!nameInput) return alert(currentLang === 'ar' ? "الرجاء إدخال اسمك!" : "Please enter your name!");
+
+            const transaction = db.transaction([storeName], "readwrite");
+            const store = transaction.objectStore(storeName);
+            store.put({ id: "profile", name: nameInput, avatar: selectedAvatar });
+            
+            document.getElementById('onboardingModal').classList.add('hidden');
+            showProfile(nameInput, selectedAvatar);
+        }
+
+        function showProfile(name, avatar) {
+            document.getElementById('displayName').innerText = name;
+            document.getElementById('displayAvatar').innerText = avatar;
+            document.getElementById('userProfileBadge').classList.remove('hidden');
+            document.getElementById('userProfileBadge').classList.add('flex');
+        }
+
+        /* 5. Score Extraction & Syncing for Clumsy Bird */
+        function loadBestScore() {
+            const transaction = db.transaction([storeName], "readonly");
+            const store = transaction.objectStore(storeName);
+            const scoreReq = store.get("bird_best_score");
+
+            scoreReq.onsuccess = function() {
+                if (scoreReq.result) {
+                    dbBestScore = parseInt(scoreReq.result.value) || 0;
+                    document.getElementById('bestScoreDisplay').innerText = dbBestScore;
+                }
+            };
+        }
+
+        function saveScoreToDB(score) {
+            if (!db || score <= dbBestScore) return;
+            dbBestScore = score;
+            document.getElementById('bestScoreDisplay').innerText = dbBestScore;
+            
+            const transaction = db.transaction([storeName], "readwrite");
+            const store = transaction.objectStore(storeName);
+            store.put({ id: "bird_best_score", value: score });
+        }
+
+        // مراقبة السكور المخفي داخل كائنات اللعبة بشكل دوري
+        setInterval(() => {
+            try {
+                // الطريقة الأولى: سحب البيانات من كائن me.save (المحرك الخاص بـ MelonJS)
+                if (window.me && me.save && typeof me.save.topSteps !== 'undefined') {
+                    if (me.save.topSteps > dbBestScore) {
+                        saveScoreToDB(me.save.topSteps);
+                    }
+                }
+                
+                // الطريقة الثانية: كإجراء احتياطي نقرأها من الـ localStorage المدمج
+                let savedDataStr = localStorage.getItem('me.save');
+                if (savedDataStr) {
+                    let parsed = JSON.parse(savedDataStr);
+                    if (parsed && parsed.topSteps > dbBestScore) {
+                        saveScoreToDB(parsed.topSteps);
+                    }
+                }
+            } catch(e) { 
+                // Ignore any silent errors if game isn't fully loaded yet
+            }
+        }, 1500);
+
+    </script>
+</body>
+</html>

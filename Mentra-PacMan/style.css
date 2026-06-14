@@ -1,0 +1,142 @@
+/* =========================================
+   الشبكة المتجاوبة (Responsive Grid)
+========================================= */
+.grid {
+    display: grid;
+    /* المتاهة الأساسية عبارة عن 28 عمود */
+    grid-template-columns: repeat(28, 1fr); 
+    width: 100%;
+    aspect-ratio: 1 / 1; /* يحافظ على شكل المربع تماماً */
+    background-color: rgba(5, 5, 5, 0.95); /* لون أسود عميق */
+    border: 2px solid rgba(59, 130, 246, 0.3);
+    border-radius: 12px;
+    box-shadow: 0 0 25px rgba(59, 130, 246, 0.1);
+    padding: 2px;
+    gap: 1px; /* مسافة شعرة بين المربعات تدي شكل تكنولوجي */
+}
+  
+.grid div {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* =========================================
+   العناصر الثابتة (حيطان، نقط، طاقة)
+========================================= */
+
+/* الحيطان (تصميم سايبر-بانك/ليزر) */
+.wall {
+    background-color: rgba(30, 58, 138, 0.3);
+    border: 1px solid rgba(59, 130, 246, 0.9);
+    border-radius: 4px;
+    box-shadow: inset 0 0 10px rgba(59, 130, 246, 0.7), 0 0 5px rgba(59, 130, 246, 0.3);
+}
+
+/* بوابة بيت الأشباح */
+.ghost-lair {
+    background-color: transparent;
+    border-top: 3px solid rgba(255, 255, 255, 0.4);
+    border-radius: 2px;
+}
+
+/* النقط العادية */
+.pac-dot {
+    background-color: #fca5a5;
+    /* طريقة ذكية لتصغير النقطة باستخدام الـ border الشفاف */
+    border: 6px solid transparent; 
+    background-clip: padding-box;
+    border-radius: 50%;
+    box-shadow: 0 0 5px rgba(252, 165, 165, 0.4);
+}
+
+/* حبة الطاقة (إضاءة نيون نابضة) */
+.power-pellet {
+    background-color: #fef08a;
+    border-radius: 50%;
+    box-shadow: 0 0 15px #fef08a, 0 0 30px rgba(254, 240, 138, 0.5); 
+    animation: pulse-neon 0.7s infinite alternate;
+}
+
+@keyframes pulse-neon {
+    0% { transform: scale(0.7); opacity: 0.8; }
+    100% { transform: scale(1.2); opacity: 1; box-shadow: 0 0 25px #fef08a; }
+}
+
+/* =========================================
+   الشخصيات (باك-مان والأشباح)
+========================================= */
+
+/* باك-مان */
+.pac-man {
+    background-color: #eab308;
+    border-radius: 50%;
+    box-shadow: 0 0 15px #eab308, inset 0 0 8px #a16207; /* توهج خارجي وظل داخلي */
+    z-index: 10;
+}
+
+/* الشكل الأساسي للأشباح */
+.ghost {
+    border-radius: 50% 50% 10% 10%; /* رأس دائرية وقاعدة شبه مسطحة */
+    position: relative;
+    z-index: 5;
+}
+
+/* صناعة عيون للأشباح باستخدام CSS فقط! 👀 */
+.ghost::before, .ghost::after {
+    content: '';
+    position: absolute;
+    width: 25%;
+    height: 30%;
+    background-color: white;
+    border-radius: 50%;
+    top: 20%;
+    box-shadow: inset -1px -1px 0px 1px #000; /* بؤبؤ العين */
+}
+
+/* العين الشمال */
+.ghost::before { left: 18%; }
+/* العين اليمين */
+.ghost::after { right: 18%; }
+
+/* ألوان وتوهج كل شبح */
+.blinky { 
+    background-color: #ef4444; 
+    box-shadow: 0 0 12px rgba(239, 68, 68, 0.8); 
+}
+.pinky { 
+    background-color: #f472b6; 
+    box-shadow: 0 0 12px rgba(244, 114, 182, 0.8); 
+}
+.inky { 
+    background-color: #06b6d4; 
+    box-shadow: 0 0 12px rgba(6, 182, 212, 0.8); 
+}
+.clyde { 
+    background-color: #f97316; 
+    box-shadow: 0 0 12px rgba(249, 115, 22, 0.8); 
+}
+
+/* الشبح الخايف (اللون الأزرق النابض) */
+.scared-ghost {
+    background-color: #1d4ed8 !important; 
+    box-shadow: 0 0 15px #3b82f6 !important;
+    animation: flash-scared 0.4s infinite alternate;
+}
+
+/* تغيير لون عيون الشبح وهو خايف */
+.scared-ghost::before, .scared-ghost::after {
+    background-color: #fca5a5; /* عيون حمراء/بمبي */
+    box-shadow: none; /* إزالة بؤبؤ العين لتبدو كعيون مرعبة */
+    height: 20%;
+    top: 30%;
+}
+
+@keyframes flash-scared {
+    to { 
+        background-color: #e2e8f0 !important; 
+        box-shadow: 0 0 25px #ffffff !important; 
+    }
+}

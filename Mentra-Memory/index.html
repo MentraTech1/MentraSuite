@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Mentra-Memory | MentraSuite</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Poppins:wght@400;600;700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: { 
+          extend: { 
+            fontFamily: { sans: ['Space Grotesk', 'Poppins', 'Cairo', 'sans-serif'] }, 
+            colors: { brandBlue: '#00f2fe', brandPurple: '#4facfe', cyberOrange: '#fc7900', neonPurple: '#6f00fc' } 
+          } 
+        }
+      }
+    </script>
+    
+    <style>
+        /* سكرول بار احترافي */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.05); }
+        ::-webkit-scrollbar-thumb { background: linear-gradient(to bottom, #fc7900, #6f00fc); border-radius: 10px; }
+
+        html, body { overscroll-behavior: none; margin: 0; padding: 0; touch-action: manipulation; }
+        body { transition: background-color 0.3s ease, color 0.3s ease; }
+        
+        .glass-btn { background: rgba(255, 255, 255, 0.6); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.3); transition: all 0.2s; }
+        .dark .glass-btn { background: rgba(15, 23, 42, 0.6); border-color: rgba(255, 255, 255, 0.1); }
+        .glass-btn:active { transform: scale(0.95); }
+
+        /* حاوية اللعبة الاحترافية */
+        .game-wrapper {
+            position: relative; width: 100%; max-width: 480px;
+            background: linear-gradient(135deg, #fc7900 0%, #6f00fc 100%);
+            border-radius: 2rem; overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            padding: 20px; margin: 0 auto;
+        }
+
+        /* تأثيرات الكروت ثلاثية الأبعاد الـ 3D Flip */
+        .board { display: grid; gap: 10px; width: 100%; perspective: 1000px; }
+        
+        .card { 
+            position: relative; aspect-ratio: 1 / 1; cursor: pointer;
+            transform-style: preserve-3d; transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .card.flipped { transform: rotateY(180deg); }
+        .card.matched { animation: pulseMatch 0.5s ease-in-out forwards; pointer-events: none; }
+        
+        .card-front, .card-back {
+            position: absolute; width: 100%; height: 100%;
+            backface-visibility: hidden; -webkit-backface-visibility: hidden;
+            border-radius: 1rem; display: flex; justify-content: center; align-items: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15); font-size: 2.2rem;
+        }
+        
+        /* ظهر الكرت (المخفي) */
+        .card-front { background: #ffffff; transform: rotateY(180deg); }
+        .dark .card-front { background: #1e293b; }
+        
+        /* وجه الكرت (الظاهر قبل الضغط) */
+        .card-back { 
+            background: linear-gradient(135deg, #1e293b, #0f172a); 
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            color: #fc7900; font-size: 1.5rem; font-weight: bold;
+        }
+        .card-back::after { content: "⚡"; opacity: 0.3; }
+
+        @keyframes pulseMatch {
+            0% { transform: rotateY(180deg) scale(1); }
+            50% { transform: rotateY(180deg) scale(1.1); box-shadow: 0 0 20px #00f2fe; }
+            100% { transform: rotateY(180deg) scale(1); opacity: 0.6; }
+        }
+
+        /* شاشة الفوز والخسارة المدمجة */
+        .game-overlay {
+            position: absolute; inset: 0; background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(8px); display: flex; flex-direction: column;
+            align-items: center; justify-content: center; gap: 15px; z-index: 30;
+            border-radius: 1.7rem; opacity: 0; pointer-events: none; transition: all 0.3s ease;
+        }
+        .game-overlay.active { opacity: 1; pointer-events: auto; }
+    </style>
+</head>
+<body class="bg-gray-50 dark:bg-[#090d16] text-gray-900 dark:text-gray-100 min-h-screen flex flex-col items-center p-3 sm:p-5 select-none">
+
+    <div class="w-full max-w-[480px] flex justify-between items-center mb-3 z-50">
+        <a href="../index.html" class="glass-btn px-4 py-2.5 rounded-2xl shadow-sm font-bold text-xs sm:text-sm flex items-center gap-2">
+            <span>⬅</span> <span id="t-backBtn">Hub</span>
+        </a>
+        <div class="flex gap-2">
+            <button onclick="toggleLanguage()" id="langSwitcherBtn" class="glass-btn px-4 py-2.5 rounded-2xl shadow-sm font-black text-xs sm:text-sm">AR</button>
+            <button onclick="toggleTheme()" id="themeToggleBtn" class="glass-btn w-10 h-10 flex items-center justify-center rounded-2xl shadow-sm text-lg">🌙</button>
+        </div>
+    </div>
+
+    <div id="userProfileBadge" class="hidden w-full max-w-[480px] justify-between items-center glass-btn p-4 rounded-3xl shadow-md mb-4 z-50">
+        <div class="flex items-center gap-3 w-full">
+            <span id="displayAvatar" class="text-3xl bg-white dark:bg-slate-800 p-2.5 rounded-2xl shadow-inner border border-gray-200 dark:border-slate-700 shrink-0">👤</span>
+            <div class="flex-1 min-w-0">
+                <h2 id="displayName" class="font-black text-base uppercase bg-clip-text text-transparent bg-gradient-to-r from-orange-500 to-purple-500 truncate">Player</h2>
+                <div class="flex flex-wrap items-center gap-1 mt-0.5">
+                    <span id="t-bestScoreLabel" class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">BEST MEMORY (XP):</span>
+                    <span id="bestScoreDisplay" class="text-orange-500 font-black text-xs sm:text-sm" dir="ltr">0</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="difficultySelector" class="w-full max-w-[480px] grid grid-cols-3 gap-2 mb-4 z-40">
+        <button onclick="setDifficulty('easy')" id="btn-easy" class="px-3 py-2.5 rounded-2xl font-black text-xs transition-all border border-green-500/30 bg-green-500/10 text-green-500 shadow-sm">EASY</button>
+        <button onclick="setDifficulty('medium')" id="btn-medium" class="px-3 py-2.5 rounded-2xl font-black text-xs transition-all border border-orange-500/30 bg-orange-500/10 text-orange-500 shadow-sm">MEDIUM</button>
+        <button onclick="setDifficulty('hard')" id="btn-hard" class="px-3 py-2.5 rounded-2xl font-black text-xs transition-all border border-red-500/30 bg-red-500/10 text-red-500 shadow-sm">HARD</button>
+    </div>
+
+    <div class="game-wrapper border-4 border-white/10 dark:border-slate-900/40">
+        <div id="overlayScreen" class="game-overlay">
+            <span id="overlayIcon" class="text-5xl animate__animated animate__bounceIn">🎉</span>
+            <h3 id="overlayTitle" class="text-2xl font-black text-white">You Won!</h3>
+            <p id="overlayDesc" class="text-slate-400 text-sm font-semibold">Score: +0 XP</p>
+            <button onclick="initGame()" id="t-restartBtn" class="mt-2 bg-gradient-to-r from-orange-500 to-purple-600 text-white font-black px-6 py-3 rounded-2xl text-sm border-none shadow-lg">Play Again 🔄</button>
+        </div>
+
+        <div class="game flex flex-col w-full">
+            <div class="flex justify-between items-center w-full mb-4 gap-3">
+                <button id="t-startBtnGame" onclick="initGame()" class="bg-white/10 text-white font-black rounded-2xl px-5 py-2.5 border border-white/20 text-sm tracking-wide transition-all hover:bg-white/20">Start 🚀</button>
+                <div class="flex gap-2 bg-black/30 px-4 py-2.5 rounded-2xl border border-white/5 font-bold text-xs sm:text-sm text-white">
+                    <div id="movesLabel">0 moves</div>
+                    <div class="text-white/30">|</div>
+                    <div id="timerLabel" class="text-orange-400">0s</div>
+                </div>
+            </div>
+
+            <div class="board" id="gameBoard"></div>
+        </div>
+    </div>
+
+    <div id="onboardingModal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-[100] flex items-center justify-center hidden px-4">
+        <div class="bg-white/95 dark:bg-slate-900 border border-gray-200 dark:border-slate-700 p-8 rounded-[2.5rem] shadow-2xl w-full max-w-sm text-center">
+            <h2 id="modalTitle" class="text-3xl font-black mb-2 bg-gradient-to-r from-orange-500 to-purple-600 bg-clip-text text-transparent">Mentra-Memory</h2>
+            <p id="modalSub" class="text-gray-500 dark:text-slate-400 mb-6 text-sm">Create profile to save scores</p>
+            <div class="mb-4 text-left rtl:text-right">
+                <label class="block text-xs font-bold mb-2 dark:text-white uppercase tracking-wider text-slate-400" id="modalNameText">Player Name:</label>
+                <input type="text" id="playerName" dir="ltr" class="w-full bg-gray-100 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 text-gray-900 dark:text-white px-4 py-3.5 rounded-2xl focus:outline-none focus:ring-2 focus:ring-orange-500 text-center font-bold text-lg">
+            </div>
+            <div class="mb-6 text-left rtl:text-right">
+                <label id="modalAvatarText" class="block text-xs font-bold mb-2 dark:text-white uppercase tracking-wider text-slate-400">Choose Avatar:</label>
+                <div class="flex justify-center gap-2 flex-wrap" id="avatarContainer"></div>
+            </div>
+            <button onclick="saveProfileData()" id="modalStartBtn" class="w-full bg-gradient-to-r from-orange-500 to-purple-600 text-white font-black py-4 rounded-2xl shadow-lg transform hover:-translate-y-0.5 transition-all text-sm uppercase tracking-wider">START GAME 🚀</button>
+        </div>
+    </div>
+
+    <script>
+        // إعدادات الواجهة واللغات والوضع المظلم
+        const htmlEl = document.documentElement; let currentTheme = localStorage.getItem('MentraSuite_Theme') || 'dark';
+        function applyTheme(t) { if (t === 'dark') { htmlEl.classList.add('dark'); document.getElementById('themeToggleBtn').innerText = '☀️'; } else { htmlEl.classList.remove('dark'); document.getElementById('themeToggleBtn').innerText = '🌙'; } }
+        function toggleTheme() { currentTheme = currentTheme === 'dark' ? 'light' : 'dark'; localStorage.setItem('MentraSuite_Theme', currentTheme); applyTheme(currentTheme); }
+        applyTheme(currentTheme);
+
+        const translations = {
+            en: { dir: "ltr", switchBtn: "عربي", backBtn: "Hub", modalTitle: "Mentra-Memory", modalSub: "Create profile to save scores", modalNameText: "Player Name:", modalAvatarText: "Choose Avatar:", modalStart: "START GAME 🚀", bestScoreLabel: "BEST MEMORY (XP):", startGameBtn: "Start 🚀", winTitle: "Victory!", winDesc: "You matched all cards successfully!", loseTitle: "Time Out!", loseDesc: "You couldn't finish in time!", playAgain: "Play Again 🔄", easy: "EASY", medium: "MEDIUM", hard: "HARD", moves: "moves" },
+            ar: { dir: "rtl", switchBtn: "EN", backBtn: "الرئيسية", modalTitle: "مينترا - الذاكرة", modalSub: "أنشئ حساب لحفظ نتيجتك", modalNameText: "اسم اللاعب:", modalAvatarText: "اختر الأفاتار:", modalStart: "ابدأ اللعب 🚀", bestScoreLabel: "أفضل ذاكرة (XP):", startGameBtn: "ابدأ 🚀", winTitle: "انتصار رائع!", winDesc: "لقد قمت بمطابقة جميع الكروت بنجاح!", loseTitle: "انتهى الوقت!", loseDesc: "للأسف لم تستطع إنهاء التحدي في الوقت المحدد!", playAgain: "إعادة اللعب 🔄", easy: "سهل", medium: "متوسط", hard: "صعب", moves: "حركة" }
+        };
+        
+        let currentLang = localStorage.getItem("MentraSuite_Lang") || "en";
+        function applyLanguage(lang) {
+            const t = translations[lang]; htmlEl.lang = lang; htmlEl.dir = t.dir;
+            document.getElementById("langSwitcherBtn").innerText = t.switchBtn; document.getElementById("t-backBtn").innerText = t.backBtn;
+            document.getElementById("modalTitle").innerText = t.modalTitle; document.getElementById("modalSub").innerText = t.modalSub;
+            document.getElementById("modalNameText").innerText = t.modalNameText; document.getElementById("modalAvatarText").innerText = t.modalAvatarText;
+            document.getElementById("modalStartBtn").innerText = t.modalStart; document.getElementById("t-bestScoreLabel").innerText = t.bestScoreLabel;
+            document.getElementById("t-startBtnGame").innerText = t.startGameBtn;
+            document.getElementById("t-restartBtn").innerText = t.playAgain;
+            document.getElementById("btn-easy").innerText = t.easy;
+            document.getElementById("btn-medium").innerText = t.medium;
+            document.getElementById("btn-hard").innerText = t.hard;
+            updateStatsUI();
+        }
+        function toggleLanguage() { currentLang = currentLang === "en" ? "ar" : "en"; localStorage.setItem("MentraSuite_Lang", currentLang); applyLanguage(currentLang); }
+
+        // إدارة الأفاتار وحفظ البيانات بقاعدة IndexedDB
+        const avatars = ['😎', '🤖', '👻', '👽', '🐱‍👤', '🦁', '🦊', '🐼']; let selectedAvatar = '🤖'; const avatarContainer = document.getElementById('avatarContainer');
+        avatars.forEach(emoji => { const btn = document.createElement('button'); btn.className = `avatar-btn w-11 h-11 text-xl bg-gray-100 dark:bg-slate-800 border-2 border-transparent rounded-2xl flex items-center justify-center transition-all cursor-pointer ${emoji === selectedAvatar ? 'border-orange-500 bg-orange-50 dark:bg-orange-950/40 scale-110 shadow-sm' : ''}`; btn.innerText = emoji; btn.onclick = () => { document.querySelectorAll('.avatar-btn').forEach(b => { b.classList.remove('border-orange-500', 'bg-orange-50', 'dark:bg-orange-950/40', 'scale-110', 'shadow-sm'); }); btn.classList.add('border-orange-500', 'bg-orange-50', 'dark:bg-orange-950/40', 'scale-110', 'shadow-sm'); selectedAvatar = emoji; }; avatarContainer.appendChild(btn); });
+
+        const dbName = "MentraSuite_DB"; const storeName = "UserData"; let db; let dbBestScore = 0;
+        const request = indexedDB.open(dbName, 2);
+        request.onupgradeneeded = (e) => { db = e.target.result; if (!db.objectStoreNames.contains(storeName)) db.createObjectStore(storeName, { keyPath: "id" }); };
+        request.onsuccess = (e) => { db = e.target.result; checkUserProfile(); applyLanguage(currentLang); };
+
+        function checkUserProfile() {
+            const store = db.transaction([storeName], "readonly").objectStore(storeName);
+            store.get("profile").onsuccess = (e) => {
+                if (e.target.result && e.target.result.name) { showProfile(e.target.result.name, e.target.result.avatar); loadBestScore(); } 
+                else { document.getElementById('onboardingModal').classList.remove('hidden'); }
+            };
+        }
+        function saveProfileData() {
+            const nameInput = document.getElementById('playerName').value.trim();
+            if(!nameInput) return alert(currentLang === 'ar' ? "الرجاء إدخال اسمك!" : "Please enter your name!");
+            const store = db.transaction([storeName], "readwrite").objectStore(storeName);
+            store.put({ id: "profile", name: nameInput, avatar: selectedAvatar });
+            document.getElementById('onboardingModal').classList.add('hidden'); showProfile(nameInput, selectedAvatar);
+        }
+        function showProfile(name, avatar) { document.getElementById('displayName').innerText = name; document.getElementById('displayAvatar').innerText = avatar; document.getElementById('userProfileBadge').classList.remove('hidden'); document.getElementById('userProfileBadge').classList.add('flex'); }
+        function loadBestScore() {
+            const store = db.transaction([storeName], "readonly").objectStore(storeName);
+            store.get("memory_best_score").onsuccess = (e) => {
+                if (e.target.result) { dbBestScore = parseInt(e.target.result.value) || 0; document.getElementById('bestScoreDisplay').innerText = dbBestScore; }
+            };
+        }
+        function saveScoreToDB(score) {
+            if (!db || score <= dbBestScore) return;
+            dbBestScore = score; document.getElementById('bestScoreDisplay').innerText = dbBestScore;
+            const store = db.transaction([storeName], "readwrite").objectStore(storeName);
+            store.put({ id: "memory_best_score", value: score });
+        }
+
+        /* =======================================================
+           منطق اللعبة المطور: ثلاثة مستويات + عداد تنازلي حقيقي للموت
+           ======================================================= */
+        const config = {
+            easy: { grid: 4, cards: 8, time: 45, multiplier: 1 },
+            medium: { grid: 4, cards: 12, time: 40, multiplier: 1.5 },
+            hard: { grid: 4, cards: 16, time: 30, multiplier: 2.5 }
+        };
+
+        let currentDifficulty = 'medium';
+        let moves = 0;
+        let timeLeft = 0;
+        let timerInterval = null;
+        let isGameRunning = false;
+        let hasFlippedCard = false;
+        let lockBoard = false;
+        let firstCard, secondCard;
+        let matchedCount = 0;
+
+        const emojisPool = ['🍟','🌮','🍕','🍓','🥑','🍩','🍭','🍉','🎈','🧸','🐱','🦊','🐸','🤖','🛸','💎'];
+
+        function setDifficulty(level) {
+            if (isGameRunning) {
+                if(!confirm(currentLang === 'ar' ? "هل تريد إعادة تشغيل اللعبة بالمستوى الجديد؟" : "Restart game with the new difficulty?")) return;
+            }
+            currentDifficulty = level;
+            
+            // تحديث تصميم الأزرار النشطة للمستويات
+            ['easy', 'medium', 'hard'].forEach(l => {
+                const btn = document.getElementById(`btn-${l}`);
+                btn.className = `px-3 py-2.5 rounded-2xl font-black text-xs transition-all border shadow-sm `;
+                if(l === level) {
+                    if(l==='easy') btn.classList.add('bg-green-500', 'text-white', 'border-green-600');
+                    if(l==='medium') btn.classList.add('bg-orange-500', 'text-white', 'border-orange-600');
+                    if(l==='hard') btn.classList.add('bg-red-500', 'text-white', 'border-red-600');
+                } else {
+                    if(l==='easy') btn.classList.add('border-green-500/30', 'bg-green-500/10', 'text-green-500');
+                    if(l==='medium') btn.classList.add('border-orange-500/30', 'bg-orange-500/10', 'text-orange-500');
+                    if(l==='hard') btn.classList.add('border-red-500/30', 'bg-red-500/10', 'text-red-500');
+                }
+            });
+
+            initGame();
+        }
+
+        function updateStatsUI() {
+            const t = translations[currentLang];
+            document.getElementById('movesLabel').innerText = `${moves} ${t.moves}`;
+            document.getElementById('timerLabel').innerText = `${timeLeft}s`;
+            if (timeLeft <= 10) {
+                document.getElementById('timerLabel').className = "text-red-500 font-black animate__animated animate__flash animate__infinite";
+            } else {
+                document.getElementById('timerLabel').className = "text-orange-400 font-bold";
+            }
+        }
+
+        function initGame() {
+            // تصفية التايمر القديم والـ Overlays
+            clearInterval(timerInterval);
+            document.getElementById('overlayScreen').classList.remove('active');
+            
+            const cfg = config[currentDifficulty];
+            moves = 0;
+            timeLeft = cfg.time;
+            matchedCount = 0;
+            hasFlippedCard = false;
+            lockBoard = false;
+            isGameRunning = true;
+            
+            updateStatsUI();
+
+            // تجهيز مصفوفة الكروت وتكرارها ومزجها (Shuffle)
+            let selectedEmojis = emojisPool.slice(0, cfg.cards / 2);
+            let gameItems = [...selectedEmojis, ...selectedEmojis];
+            gameItems.sort(() => Math.random() - 0.5);
+
+            // بناء شبكة الـ DOM الخاصة بالبطاقات
+            const board = document.getElementById('gameBoard');
+            board.innerHTML = '';
+            board.style.gridTemplateColumns = `repeat(${cfg.grid}, minmax(0, 1fr))`;
+
+            gameItems.forEach((emoji, index) => {
+                const cardEl = document.createElement('div');
+                cardEl.classList.add('card');
+                cardEl.dataset.emoji = emoji;
+                
+                cardEl.innerHTML = `
+                    <div class="card-front">${emoji}</div>
+                    <div class="card-back"></div>
+                `;
+                cardEl.addEventListener('click', flipCard);
+                board.appendChild(cardEl);
+            });
+
+            // بدء التايمر التنازلي التفاعلي
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateStatsUI();
+                if (timeLeft <= 0) {
+                    gameOverLoss();
+                }
+            }, 1000);
+        }
+
+        function flipCard() {
+            if (lockBoard || this === firstCard) return;
+
+            this.classList.add('flipped');
+
+            if (!hasFlippedCard) {
+                hasFlippedCard = true;
+                firstCard = this;
+                return;
+            }
+
+            secondCard = this;
+            moves++;
+            updateStatsUI();
+            checkForMatch();
+        }
+
+        function checkForMatch() {
+            let isMatch = firstCard.dataset.emoji === secondCard.dataset.emoji;
+            isMatch ? disableCards() : unflipCards();
+        }
+
+        function disableCards() {
+            firstCard.classList.add('matched');
+            secondCard.classList.add('matched');
+            matchedCount += 2;
+
+            if (matchedCount === config[currentDifficulty].cards) {
+                gameOverWin();
+            }
+            resetBoardVars();
+        }
+
+        function unflipCards() {
+            lockBoard = true;
+            setTimeout(() => {
+                firstCard.classList.remove('flipped');
+                secondCard.classList.remove('flipped');
+                resetBoardVars();
+            }, 900);
+        }
+
+        function resetBoardVars() {
+            [hasFlippedCard, lockBoard] = [false, false];
+            [firstCard, secondCard] = [null, null];
+        }
+
+        // دالة الفوز وحساب الجوائز (XP)
+        function gameOverWin() {
+            clearInterval(timerInterval);
+            isGameRunning = false;
+            const t = translations[currentLang];
+            const cfg = config[currentDifficulty];
+            
+            // معادلة حساب سكور الـ XP الدقيقة بناء على الصعوبة والوقت المتبقي والخطوات
+            let baseScore = 400 * cfg.multiplier;
+            let timeBonus = timeLeft * 15;
+            let movesPenalty = moves * 8;
+            let finalXP = Math.round(Math.max(baseScore + timeBonus - movesPenalty, 150));
+
+            document.getElementById('overlayIcon').innerText = "🏆";
+            document.getElementById('overlayTitle').innerText = t.winTitle;
+            document.getElementById('overlayDesc').innerText = `${t.winDesc}\n SCORE: +${finalXP} XP`;
+            document.getElementById('overlayScreen').classList.add('active');
+
+            saveScoreToDB(finalXP);
+        }
+
+        // دالة الخسارة عند انتهاء الوقت المحدد
+        function gameOverLoss() {
+            clearInterval(timerInterval);
+            isGameRunning = false;
+            const t = translations[currentLang];
+            
+            document.getElementById('overlayIcon').innerText = "⏰";
+            document.getElementById('overlayTitle').innerText = t.loseTitle;
+            document.getElementById('overlayDesc').innerText = t.loseDesc;
+            document.getElementById('overlayScreen').classList.add('active');
+            
+            // قلب كل الكروت تلقائياً عند الخسارة لكشف الحل
+            document.querySelectorAll('.card').forEach(card => card.classList.add('flipped'));
+        }
+
+        // تشغيل افتراضي عند تحميل قاعدة البيانات بنجاح
+        window.addEventListener('DOMContentLoaded', () => {
+            setDifficulty('medium'); // المستوى الافتراضي عند الدخول
+        });
+    </script>
+</body>
+</html>

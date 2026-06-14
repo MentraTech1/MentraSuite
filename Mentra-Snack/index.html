@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Mentra-Snake | MentraSuite</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Space+Grotesk:wght@400;600;700&family=Poppins:wght@400;600;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: { 
+                sans: ['Space Grotesk', 'Poppins', 'Cairo', 'sans-serif'] 
+            },
+            colors: { 
+                brandBlue: '#00f2fe', 
+                brandPurple: '#4facfe',
+                cyberGreen: '#00ff66',
+                cyberPink: '#ff007f'
+            },
+            boxShadow: {
+                neonGreen: '0 0 20px rgba(0, 255, 102, 0.3)',
+                neonPurple: '0 0 25px rgba(79, 172, 254, 0.4)',
+                glass: '0 8px 32px 0 rgba(0, 0, 0, 0.37)'
+            }
+          }
+        }
+      }
+    </script>
+
+    <link rel="stylesheet" href="style.css">
+    
+    <style>
+        html, body { 
+            overscroll-behavior: none; 
+            touch-action: none; 
+            margin: 0; padding: 0;
+        }
+        body { 
+            transition: background-color 0.5s cubic-bezier(0.4, 0, 0.2, 1), color 0.5s cubic-bezier(0.4, 0, 0.2, 1); 
+            background-image: radial-gradient(circle at 50% 50%, rgba(79, 172, 254, 0.05) 0%, transparent 80%);
+        }
+        html[lang="ar"] body { font-family: 'Cairo', sans-serif !important; }
+
+        /* تأثير الزجاج المتطور العائم */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.45);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+        .dark .glass-panel {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+        }
+
+        .glass-btn {
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .dark .glass-btn {
+            background: rgba(30, 41, 59, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .glass-btn:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.8);
+            box-shadow: 0 10px 20px rgba(79, 172, 254, 0.2);
+        }
+        .dark .glass-btn:hover {
+            background: rgba(51, 65, 85, 0.8);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        /* حاوية اللعبة الـ Cyberpunk المودرن */
+        .wrapper {
+            width: 100% !important;
+            max-width: 420px !important;
+            height: 440px !important;
+            margin: 0 auto;
+            border-radius: 2rem !important;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3) !important;
+            border: 2px solid rgba(34, 197, 94, 0.3) !important;
+            overflow: hidden;
+            background: #0b0f19 !important;
+            transition: all 0.4s ease;
+        }
+        .dark .wrapper {
+            border: 2px solid rgba(0, 255, 102, 0.2) !important;
+            box-shadow: 0 0 35px rgba(0, 255, 102, 0.15) !important;
+        }
+        .game-details {
+            padding: 15px 25px !important;
+            background: linear-gradient(135deg, #0f172a, #1e293b) !important;
+            border-bottom: 2px solid rgba(34, 197, 94, 0.2) !important;
+            font-family: inherit !important;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .game-details .score, .game-details .highscore {
+            font-weight: 700 !important;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            font-size: 0.95rem !important;
+        }
+        .game-details .score { color: #38bdf8 !important; }
+        .game-details .highscore { color: #00ff66 !important; }
+
+        .play-board {
+            background-color: #0b0f19 !important;
+            background-image: radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 0) !important;
+            background-size: 20px 20px !important;
+            padding: 5px;
+        }
+        /* عناصر اللعبة بشكل النيون المودرن */
+        .play-board .food { 
+            background: radial-gradient(circle, #ff0055 0%, #ef4444 100%) !important; 
+            border-radius: 50%; 
+            box-shadow: 0 0 15px #ff0055, inset 0 0 4px #fff;
+            animation: pulse 1.5s infinite alternate;
+        }
+        .play-board .head { 
+            background: linear-gradient(135deg, #00ff66 0%, #22c55e 100%) !important; 
+            border-radius: 6px !important; 
+            box-shadow: 0 0 12px #00ff66;
+            z-index: 10;
+        }
+        .play-board .body { 
+            background: linear-gradient(135deg, #a7f3d0 0%, #4ade80 100%) !important; 
+            border-radius: 4px !important;
+            opacity: 0.9;
+        }
+
+        @keyframes pulse {
+            from { transform: scale(0.92); box-shadow: 0 0 10px #ff0055; }
+            to { transform: scale(1.05); box-shadow: 0 0 20px #ff0055; }
+        }
+
+        /* أزرار موبايل انسيابية مستديرة بالكامل */
+        .control-btn {
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .dark .control-btn {
+            background: rgba(30, 41, 59, 0.6);
+            border-color: rgba(255, 255, 255, 0.05);
+        }
+        .control-btn:active { 
+            transform: scale(0.9) translateY(2px); 
+            background: linear-gradient(135deg, #00ff66, #22c55e) !important;
+            box-shadow: 0 0 15px rgba(0, 255, 102, 0.4);
+            color: white !important;
+        }
+
+        /* تصميم كروت الـ Modals المودرن النيون */
+        .difficulty-content, .game-over-content {
+            background: rgba(15, 23, 42, 0.85) !important;
+            backdrop-filter: blur(25px) !important;
+            -webkit-backdrop-filter: blur(25px) !important;
+            color: #f8fafc !important;
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+            border-radius: 2rem !important;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7) !important;
+        }
+        
+        .difficulty-content button, .game-over-content button {
+            background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%) !important;
+            border-radius: 1rem !important;
+            font-weight: 700;
+            letter-spacing: 0.025em;
+            border: none !important;
+            box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3) !important;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+        }
+        .difficulty-content button:hover, .game-over-content button:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 8px 20px rgba(34, 197, 94, 0.5) !important;
+        }
+
+        /* إخفاء الـ Modals الافتراضية بشكل أنيق للتأثير الحركي */
+        .game-over-modal, .difficulty-modal {
+            background: rgba(0, 0, 0, 0.6) !important;
+            backdrop-filter: blur(8px);
+            transition: all 0.3s ease;
+        }
+    </style>
+</head>
+
+<body class="bg-slate-50 dark:bg-[#080c14] text-slate-900 dark:text-slate-100 min-h-screen flex flex-col items-center p-3 sm:p-6 overflow-x-hidden select-none">
+
+    <div class="w-full max-w-[500px] flex justify-between items-center mb-5 z-50 animate__animated animate__fadeInDown">
+        <a href="../index.html" class="glass-btn px-5 py-2.5 rounded-2xl shadow-sm font-semibold text-sm flex items-center gap-2">
+            <span class="text-xs">⬅</span> <span id="t-backBtn">Hub</span>
+        </a>
+        <div class="flex gap-2">
+            <button onclick="toggleLanguage()" id="langSwitcherBtn" class="glass-btn px-5 py-2.5 rounded-2xl shadow-sm font-bold text-sm">AR</button>
+            <button onclick="toggleTheme()" id="themeToggleBtn" class="glass-btn w-11 h-11 flex items-center justify-center rounded-2xl shadow-sm text-lg">🌙</button>
+        </div>
+    </div>
+
+    <div id="userProfileBadge" class="hidden w-full max-w-[500px] justify-between items-center glass-panel p-4 rounded-3xl shadow-glass mb-5 animate__animated animate__backInLeft">
+        <div class="flex items-center gap-4 w-full">
+            <span id="displayAvatar" class="text-3xl bg-white/80 dark:bg-slate-800/80 p-2.5 rounded-2xl shadow-md border border-white/20 dark:border-slate-700/50 transform hover:rotate-12 transition-transform duration-300">👤</span>
+            <div class="flex-1">
+                <h2 id="displayName" class="font-black text-xl uppercase tracking-wide bg-clip-text text-transparent bg-gradient-to-r from-blue-400 via-emerald-400 to-green-500">Player</h2>
+                <p id="t-bestScoreLabel" class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mt-0.5">LONGEST SNAKE (XP): <span id="bestScoreDisplay" class="text-emerald-400 text-sm font-black ml-1">0</span></p>
+            </div>
+            <div class="h-2 w-2 rounded-full bg-emerald-400 animate-ping"></div>
+        </div>
+    </div>
+
+    <div class="w-full flex justify-center animate__animated animate__zoomIn animate__delay-1s">
+        <div class="wrapper" dir="ltr">
+            <div class="game-details">
+                <span class="score" id="t-gameScore">Score: 0</span>
+                <span class="highscore" id="t-gameHigh">High Score: 0</span>
+            </div>
+            <div class="play-board"></div>
+        </div>
+    </div>
+
+    <div dir="ltr" class="flex flex-col items-center mt-8 gap-3 sm:hidden w-full max-w-[260px] animate__animated animate__fadeInUp animate__delay-1s">
+        <button class="control-btn w-16 h-16 rounded-2xl text-2xl flex items-center justify-center shadow-md font-bold text-slate-700 dark:text-slate-300" onclick="triggerKey('ArrowUp')">▲</button>
+        <div class="flex justify-between w-full px-2">
+            <button class="control-btn w-16 h-16 rounded-2xl text-2xl flex items-center justify-center shadow-md font-bold text-slate-700 dark:text-slate-300" onclick="triggerKey('ArrowLeft')">◀</button>
+            <button class="control-btn w-16 h-16 rounded-2xl text-2xl flex items-center justify-center shadow-md font-bold text-slate-700 dark:text-slate-300" onclick="triggerKey('ArrowRight')">▶</button>
+        </div>
+        <button class="control-btn w-16 h-16 rounded-2xl text-2xl flex items-center justify-center shadow-md font-bold text-slate-700 dark:text-slate-300" onclick="triggerKey('ArrowDown')">▼</button>
+    </div>
+
+    <div class="game-over-modal fixed inset-0 z-50 flex items-center justify-center hidden p-4" id="gameOverModal">
+        <div class="game-over-content p-8 w-full max-w-sm text-center transform scale-95 transition-all border-red-500/30 dark:border-red-500/20 border-2">
+            <div class="w-16 h-16 bg-red-500/10 text-red-500 rounded-full flex items-center justify-center text-3xl mx-auto mb-4 animate__animated animate__bounceIn">💀</div>
+            <h2 id="t-gameOverTitle" class="font-black text-3xl text-red-500 mb-2 tracking-wide">Game Over!</h2>
+            <p class="text-slate-300 text-lg mb-6"><span id="t-yourScore">Your Score:</span> <span id="finalScore" class="font-black text-2xl text-emerald-400">0</span></p>
+            <button onclick="restartGame()" id="t-replayBtn" class="w-full py-3.5 text-white font-bold uppercase tracking-wider rounded-xl shadow-lg">Replay</button>
+        </div>
+    </div>
+
+    <div class="difficulty-modal fixed inset-0 z-50 flex items-center justify-center hidden p-4" id="difficultyModal">
+        <div class="difficulty-content p-8 w-full max-w-sm text-center border-emerald-500/20 border">
+            <h2 id="t-diffTitle" class="font-black text-emerald-400 mb-6 text-2xl uppercase tracking-wider">Select Difficulty</h2>
+            <div class="flex flex-col gap-3.5">
+                <button onclick="startGame('easy')" id="t-btnEasy" class="py-3.5 text-base text-white">Easy</button>
+                <button onclick="startGame('medium')" id="t-btnMed" class="py-3.5 text-base text-white !from-blue-500 !to-indigo-600 !shadow-blue-500/20">Medium</button>
+                <button onclick="startGame('hard')" id="t-btnHard" class="py-3.5 text-base text-white !from-rose-500 !to-red-600 !shadow-rose-500/20">Hard</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="onboardingModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-xl z-[100] flex items-center justify-center hidden px-4">
+        <div class="bg-white/90 dark:bg-slate-900/90 border border-white/20 dark:border-slate-800 p-8 rounded-[2.5rem] shadow-2xl w-full max-w-sm text-center animate__animated animate__jackInTheBox">
+            <div class="w-16 h-16 bg-gradient-to-tr from-emerald-400 to-green-600 text-white rounded-2xl flex items-center justify-center text-3xl mx-auto mb-4 shadow-neonGreen transform rotate-12">🐍</div>
+            <h2 id="modalTitle" class="text-3xl font-black mb-1 bg-gradient-to-r from-emerald-400 to-teal-500 bg-clip-text text-transparent tracking-tight">Mentra-Snake</h2>
+            <p id="modalSub" class="text-slate-400 dark:text-slate-400 mb-6 text-xs font-medium">Create profile to save scores</p>
+            
+            <div class="mb-5 text-left rtl:text-right">
+                <label class="block text-xs font-bold mb-2 uppercase tracking-wider text-slate-500 dark:text-slate-300" id="modalNameText">Player Name:</label>
+                <input type="text" id="playerNameInput" dir="ltr" class="w-full bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white px-4 py-3.5 rounded-2xl focus:outline-none focus:ring-2 focus:ring-emerald-400 text-center font-bold text-lg transition-all">
+            </div>
+            
+            <div class="mb-6 text-left rtl:text-right">
+                <label id="modalAvatarText" class="block text-xs font-bold mb-2 uppercase tracking-wider text-slate-500 dark:text-slate-300">Choose Avatar:</label>
+                <div class="flex justify-center gap-2 flex-wrap" id="avatarContainer"></div>
+            </div>
+
+            <button onclick="saveProfileData()" id="modalStartBtn" class="w-full bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-400 hover:to-green-500 text-white font-black py-4 rounded-2xl shadow-neonGreen transform hover:-translate-y-0.5 transition-all uppercase tracking-wider text-sm">
+                START PLAYING 🚀
+            </button>
+        </div>
+    </div>
+
+    <script src="script.js" defer></script>
+
+    <script>
+        /* دالة محاكاة ضغطات الكيبورد للموبايل */
+        function triggerKey(keyName) {
+            document.dispatchEvent(new KeyboardEvent('keydown', {'key': keyName}));
+        }
+
+        /* 1. Theme Management */
+        const htmlEl = document.documentElement;
+        const themeBtn = document.getElementById('themeToggleBtn');
+        let currentTheme = localStorage.getItem('MentraSuite_Theme') || 'dark';
+
+        function applyTheme(theme) {
+            if (theme === 'dark') {
+                htmlEl.classList.add('dark');
+                themeBtn.innerText = '☀️';
+            } else {
+                htmlEl.classList.remove('dark');
+                themeBtn.innerText = '🌙';
+            }
+        }
+        function toggleTheme() {
+            currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            localStorage.setItem('MentraSuite_Theme', currentTheme);
+            applyTheme(currentTheme);
+        }
+        applyTheme(currentTheme);
+
+        /* 2. Language Management */
+        const translations = {
+            en: {
+                dir: "ltr", switchBtn: "عربي", backBtn: "Hub",
+                modalTitle: "Mentra-Snake", modalSub: "Create profile to save scores",
+                modalNameText: "Player Name:", modalAvatarText: "Choose Avatar:", modalStart: "START PLAYING 🚀",
+                bestScoreLabel: "LONGEST SNAKE (XP): ",
+                diffTitle: "Select Difficulty", btnEasy: "Easy", btnMed: "Medium", btnHard: "Hard",
+                gameOverTitle: "Game Over!", yourScore: "Your Score:", replayBtn: "Replay"
+            },
+            ar: {
+                dir: "rtl", switchBtn: "EN", backBtn: "الرئيسية",
+                modalTitle: "مينترا - الثعبان", modalSub: "أنشئ حساب لحفظ نتيجتك",
+                modalNameText: "اسم اللاعب:", modalAvatarText: "اختر الأفاتار:", modalStart: "ابدأ اللعب 🚀",
+                bestScoreLabel: "أطول ثعبان (XP): ",
+                diffTitle: "اختر مستوى الصعوبة", btnEasy: "سهل", btnMed: "متوسط", btnHard: "صعب",
+                gameOverTitle: "انتهت اللعبة!", yourScore: "نتيجتك:", replayBtn: "إعادة اللعب"
+            }
+        };
+
+        let currentLang = localStorage.getItem("MentraSuite_Lang") || "en";
+
+        function applyLanguage(lang) {
+            const t = translations[lang];
+            htmlEl.lang = lang; htmlEl.dir = t.dir;
+            
+            document.getElementById("langSwitcherBtn").innerText = t.switchBtn;
+            document.getElementById("t-backBtn").innerText = t.backBtn;
+            
+            document.getElementById("modalTitle").innerText = t.modalTitle;
+            document.getElementById("modalSub").innerText = t.modalSub;
+            document.getElementById("modalNameText").innerText = t.modalNameText;
+            document.getElementById("modalAvatarText").innerText = t.modalAvatarText;
+            document.getElementById("modalStartBtn").innerText = t.modalStart;
+            
+            document.getElementById("t-diffTitle").innerText = t.diffTitle;
+            document.getElementById("t-btnEasy").innerText = t.btnEasy;
+            document.getElementById("t-btnMed").innerText = t.btnMed;
+            document.getElementById("t-btnHard").innerText = t.btnHard;
+            document.getElementById("t-gameOverTitle").innerText = t.gameOverTitle;
+            document.getElementById("t-yourScore").innerText = t.yourScore;
+            document.getElementById("t-replayBtn").innerText = t.replayBtn;
+
+            document.getElementById("t-bestScoreLabel").innerHTML = `${t.bestScoreLabel} <span id="bestScoreDisplay" class="text-emerald-400 font-black text-sm">${dbBestScore}</span>`;
+        }
+
+        function toggleLanguage() {
+            currentLang = currentLang === "en" ? "ar" : "en";
+            localStorage.setItem("MentraSuite_Lang", currentLang);
+            applyLanguage(currentLang);
+        }
+
+        /* 3. Avatars Setup */
+        const avatars = ['😎', '🤖', '👻', '👽', '🐱‍👤', '🦁', '🦊', '🐼'];
+        let selectedAvatar = '🤖'; 
+        const avatarContainer = document.getElementById('avatarContainer');
+        
+        avatars.forEach(emoji => {
+            const btn = document.createElement('button');
+            btn.className = `avatar-btn w-11 h-11 text-xl bg-slate-100 dark:bg-slate-800 border-2 border-transparent rounded-2xl flex items-center justify-center transition-all duration-300 cursor-pointer ${emoji === selectedAvatar ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/50 scale-110 shadow-md' : 'hover:scale-105'}`;
+            btn.innerText = emoji;
+            btn.onclick = () => {
+                document.querySelectorAll('.avatar-btn').forEach(b => {
+                    b.classList.remove('border-emerald-500', 'bg-emerald-50', 'dark:bg-emerald-950/50', 'scale-110', 'shadow-md');
+                });
+                btn.classList.add('border-emerald-500', 'bg-emerald-50', 'dark:bg-emerald-950/50', 'scale-110', 'shadow-md');
+                selectedAvatar = emoji;
+            };
+            avatarContainer.appendChild(btn);
+        });
+
+        /* 4. IndexedDB & Profile Management */
+        const dbName = "MentraSuite_DB";
+        const storeName = "UserData";
+        let db;
+        let dbBestScore = 0;
+
+        const request = indexedDB.open(dbName, 2);
+
+        request.onupgradeneeded = function(event) {
+            db = event.target.result;
+            if (!db.objectStoreNames.contains(storeName)) {
+                db.createObjectStore(storeName, { keyPath: "id" });
+            }
+        };
+
+        request.onsuccess = function(event) {
+            db = event.target.result;
+            checkUserProfile();
+            applyLanguage(currentLang);
+        };
+
+        function checkUserProfile() {
+            const transaction = db.transaction([storeName], "readonly");
+            const store = transaction.objectStore(storeName);
+            const profileReq = store.get("profile");
+            
+            profileReq.onsuccess = function() {
+                if (profileReq.result && profileReq.result.name) {
+                    showProfile(profileReq.result.name, profileReq.result.avatar);
+                    loadBestScore();
+                } else {
+                    document.getElementById('onboardingModal').classList.remove('hidden');
+                    loadBestScore();
+                }
+            };
+        }
+
+        function saveProfileData() {
+            const nameInput = document.getElementById('playerNameInput').value.trim();
+            if(!nameInput) return alert(currentLang === 'ar' ? "الرجاء إدخال اسمك!" : "Please enter your name!");
+
+            const transaction = db.transaction([storeName], "readwrite");
+            const store = transaction.objectStore(storeName);
+            store.put({ id: "profile", name: nameInput, avatar: selectedAvatar });
+            
+            document.getElementById('onboardingModal').classList.add('hidden');
+            showProfile(nameInput, selectedAvatar);
+            loadBestScore();
+        }
+
+        function showProfile(name, avatar) {
+            document.getElementById('displayName').innerText = name;
+            document.getElementById('displayAvatar').innerText = avatar;
+            document.getElementById('userProfileBadge').classList.remove('hidden');
+            document.getElementById('userProfileBadge').classList.add('flex');
+        }
+
+        /* 5. Score Syncing Logic & Multi-Language Support */
+        function extractNumber(text) {
+            if (!text) return 0;
+            // تحويل الأرقام الشرقية (٠-٩) إلى أرقام (0-9) لضمان عدم حدوث أخطاء NaN في الأنماط العربية
+            const normalized = text.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+            const cleaned = normalized.replace(/[^0-9]/g, '');
+            return parseInt(cleaned) || 0;
+        }
+
+        function loadBestScore() {
+            if (!db) return;
+            const transaction = db.transaction([storeName], "readonly");
+            const store = transaction.objectStore(storeName);
+            const scoreReq = store.get("snake_best_score");
+
+            scoreReq.onsuccess = function() {
+                if (scoreReq.result) {
+                    dbBestScore = parseInt(scoreReq.result.value) || 0;
+                    const bsd = document.getElementById('bestScoreDisplay');
+                    if (bsd) bsd.innerText = dbBestScore;
+                    
+                    // حقن الـ Highscore في الـ LocalStorage فوراً لتراه لعبة الـ Snake الخارجية
+                    localStorage.setItem("high-score", dbBestScore);
+                    localStorage.setItem("highscore", dbBestScore);
+                    
+                    const gameHighScoreSpan = document.getElementById('t-gameHigh');
+                    if (gameHighScoreSpan) {
+                        gameHighScoreSpan.innerText = (currentLang === 'ar' ? "أعلى نتيجة: " : "High Score: ") + dbBestScore;
+                    }
+                }
+            };
+        }
+
+        function saveScoreToDB(score) {
+            if (!db || score <= dbBestScore) return;
+            dbBestScore = score;
+            
+            const bsd = document.getElementById('bestScoreDisplay');
+            if (bsd) bsd.innerText = dbBestScore;
+            
+            localStorage.setItem("high-score", dbBestScore);
+            localStorage.setItem("highscore", dbBestScore);
+
+            const transaction = db.transaction([storeName], "readwrite");
+            const store = transaction.objectStore(storeName);
+            store.put({ id: "snake_best_score", value: score });
+        }
+
+        // جسر مراقبة ذكي (كل 200ms) لمزامنة النتيجة الحالية والقصوى للعبة مع قاعدة البيانات بشكل ديناميكي كامل
+        setInterval(() => {
+            try {
+                const scoreEl = document.getElementById('t-gameScore') || document.querySelector('.score');
+                const highScoreEl = document.getElementById('t-gameHigh') || document.querySelector('.highscore');
+                
+                if (scoreEl) {
+                    const currentScore = extractNumber(scoreEl.innerText);
+                    if (currentScore > dbBestScore) {
+                        saveScoreToDB(currentScore);
+                    }
+                }
+                
+                if (highScoreEl) {
+                    const currentHighScore = extractNumber(highScoreEl.innerText);
+                    if (currentHighScore > dbBestScore) {
+                        saveScoreToDB(currentHighScore);
+                    } else if (dbBestScore > currentHighScore) {
+                        // إجبار اللعبة والـ LocalStorage على الحفاظ على السكور المحفوظ في الـ DB ومنع تصفيره بواسطة كود اللعبة البدائي
+                        localStorage.setItem("high-score", dbBestScore);
+                        localStorage.setItem("highscore", dbBestScore);
+                        highScoreEl.innerText = (currentLang === 'ar' ? "أعلى نتيجة: " : "High Score: ") + dbBestScore;
+                    }
+                }
+            } catch(e) { }
+        }, 200);
+    </script>
+</body>
+</html>
