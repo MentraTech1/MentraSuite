@@ -1,157 +1,344 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr" class="dark">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Pac-Man 2026 | MentraSuite</title>
-    
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-      tailwind.config = {
-        darkMode: 'class',
-        theme: {
-          extend: {
-            colors: { neonYellow: '#fde047', neonBlue: '#3b82f6' },
-            boxShadow: {
-              'glow-yellow': '0 0 15px rgba(253, 224, 71, 0.6)',
-              'glow-blue': '0 0 15px rgba(59, 130, 246, 0.5)'
-            }
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Mentra-PacMan | Cyberpunk Edition</title>
+  
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Space+Grotesk:wght@400;700;900&family=Poppins:wght@400;600;800;900&display=swap" rel="stylesheet">
+  <link rel="icon" href="../icon.png">
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Space Grotesk', 'Poppins', 'Cairo', 'sans-serif'] },
+          colors: { 
+            cyberYellow: '#fde047', 
+            cyberBlue: '#00f2fe',
+            cyberPink: '#ff007f',
+            cyberDark: '#0b0f19'
+          },
+          boxShadow: {
+            'neon-yellow': '0 0 20px rgba(253, 224, 71, 0.6)',
+            'neon-blue': '0 0 20px rgba(0, 242, 254, 0.4)',
+            'neon-pink': '0 0 20px rgba(255, 0, 127, 0.4)',
+            'glass': '0 8px 32px 0 rgba(0, 0, 0, 0.4)'
           }
         }
       }
-    </script>
-    <link rel="stylesheet" href="style.css">
-    <style>
-      /* منع الاهتزاز والزوم تماماً */
-      html, body { overscroll-behavior: none; touch-action: none; overflow: hidden; height: 100dvh; }
-      
-      .control-btn {
-        background: rgba(255, 255, 255, 0.15);
-        backdrop-filter: blur(10px);
-        border: 1px solid rgba(255, 255, 255, 0.3);
-        box-shadow: 0 4px 10px rgba(0,0,0,0.2);
-        user-select: none;
-        -webkit-tap-highlight-color: transparent;
-      }
-      .dark .control-btn { background: rgba(0, 0, 0, 0.5); border-color: rgba(59, 130, 246, 0.4); }
-      .control-btn:active { transform: scale(0.85); background: rgba(253, 224, 71, 0.5); }
-      
-      /* ضمان أن المتاهة مربعة دائماً ولا تخرج عن الشاشة */
-      .game-wrapper {
-        aspect-ratio: 1 / 1;
-        max-height: 55vh; /* تمنع اللعبة من احتلال كل الشاشة طولياً */
-        touch-action: none; /* تفعيل السحب Swipe على اللوحة */
-      }
-      
-      /* --- [ الحل الحاسم لخروج الخريطة ] --- */
-      /* إجبار الحاوية على التقسيم المتساوي لـ 28 عمود وصف بنسبة 100% */
-      .grid {
-        display: grid !important;
-        grid-template-columns: repeat(28, 1fr) !important;
-        grid-template-rows: repeat(28, 1fr) !important;
-        width: 100% !important;
-        height: 100% !important;
-        margin: 0 auto;
-      }
-      .grid div {
-        width: 100%;
-        height: 100%;
-        box-sizing: border-box;
-      }
-      /* ------------------------------------- */
+    }
+  </script>
 
-      /* أضف هذا للـ CSS الخاص بك لضمان ظهور الشخصية دائماً */
-      .game-container {
-        position: relative;
-      }
+  <style>
+    /* =========================================
+       1. الإعدادات الأساسية والأداء (Performance)
+       ========================================= */
+    html {
+      overscroll-behavior: none;
+    }
+    
+    body { 
+      min-height: 100dvh; 
+      overflow-x: hidden; 
+      overflow-y: auto; 
+      background-image: radial-gradient(circle at 50% 50%, rgba(0, 242, 254, 0.05) 0%, transparent 80%);
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
 
-      /* الشخصية تتحرك كطبقة مستقلة */
-      .pac-man-entity {
-        position: absolute;
-        width: 20px; /* اضبطها حسب حجم المربع عندك */
-        height: 20px;
-        background-color: yellow;
-        border-radius: 50%;
-        z-index: 100;
-        transition: left 0.1s linear, top 0.1s linear;
-      }
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.1);
+    }
+    .dark .glass-panel {
+      background: rgba(15, 23, 42, 0.6);
+      border-color: rgba(255, 255, 255, 0.05);
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+    }
 
-      /* إخفاء النقطة فقط وليس المربع */
-      .dot-eaten {
-        background: none !important;
-      }
+    .glass-btn {
+      background: rgba(255, 255, 255, 0.6);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .dark .glass-btn {
+      background: rgba(30, 41, 59, 0.7);
+      border-color: rgba(255, 255, 255, 0.1);
+    }
+    .glass-btn:active {
+      transform: scale(0.9);
+      background: rgba(253, 224, 71, 0.2);
+      border-color: #fde047;
+    }
 
-    </style>
-  </head>
+    /* =========================================
+       2. هندسة المتاهة (The Grid)
+       ========================================= */
+    .game-wrapper {
+      width: 100%;
+      max-width: 480px;
+      aspect-ratio: 1 / 1;
+      max-height: 50vh; 
+      margin: 0 auto;
+      touch-action: none; 
+      position: relative;
+    }
+
+    .grid {
+      display: grid !important;
+      grid-template-columns: repeat(28, 1fr) !important;
+      grid-template-rows: repeat(28, 1fr) !important;
+      width: 100% !important;
+      height: 100% !important;
+      gap: 0;
+      contain: strict; 
+      border-radius: 12px;
+      border: 2px solid rgba(0, 242, 254, 0.3);
+      box-shadow: 0 0 30px rgba(0, 242, 254, 0.1);
+      background-color: rgba(0, 0, 0, 0.8);
+      overflow: hidden;
+    }
+
+    .grid div { width: 100%; height: 100%; box-sizing: border-box; }
+
+    /* =========================================
+       3. تصميم العناصر (Cyberpunk Style)
+       ========================================= */
+    .wall {
+      background-color: rgba(30, 58, 138, 0.2);
+      border: 1px solid rgba(0, 242, 254, 0.6);
+      border-radius: 3px;
+      box-shadow: inset 0 0 8px rgba(0, 242, 254, 0.4);
+    }
+
+    .ghost-lair { border-top: 3px solid rgba(255, 0, 127, 0.6); }
+
+    /* ✅ التعديل هنا: إصلاح ظهور نقطة الجبنة */
+    .pac-dot {
+      background-color: #fca5a5;
+      border-radius: 50%;
+      transform: scale(0.35); /* ستأخذ النقطة 35% من مساحة المربع فقط وتظهر دائماً */
+      transition: transform 0.1s;
+    }
+    .dot-eaten { 
+      background-color: transparent !important; 
+      transform: scale(0) !important; /* تختفي بسلاسة عند أكلها */
+    }
+
+    .power-pellet {
+      background-color: #fde047;
+      border-radius: 50%;
+      transform: scale(0.7); /* حبة الطاقة أكبر قليلاً من النقطة العادية */
+      box-shadow: 0 0 10px #fde047;
+      animation: pulse-neon 0.6s infinite alternate;
+    }
+    @keyframes pulse-neon {
+      from { transform: scale(0.6); opacity: 0.8; }
+      to { transform: scale(0.9); opacity: 1; box-shadow: 0 0 20px #fde047; }
+    }
+
+    /* =========================================
+       4. الشخصيات (GPU Accelerated)
+       ========================================= */
+    .pac-man-entity {
+      position: absolute;
+      width: calc(100% / 28);
+      height: calc(100% / 28);
+      background-color: #fde047;
+      border-radius: 50%;
+      z-index: 100;
+      transform: translateZ(0); 
+      will-change: left, top;
+      transition: left 0.12s linear, top 0.12s linear;
+      box-shadow: 0 0 15px rgba(253, 224, 71, 0.8), inset 0 0 5px #a16207;
+    }
+
+    .ghost {
+      position: absolute;
+      width: calc(100% / 28);
+      height: calc(100% / 28);
+      border-radius: 50% 50% 10% 10%;
+      z-index: 90;
+      transform: translateZ(0);
+      will-change: left, top;
+      transition: left 0.15s linear, top 0.15s linear;
+    }
+
+    .ghost::before, .ghost::after {
+      content: ''; position: absolute; width: 25%; height: 30%;
+      background-color: white; border-radius: 50%; top: 20%;
+      box-shadow: inset -1px -1px 0px 1px #000;
+    }
+    .ghost::before { left: 15%; } .ghost::after { right: 15%; }
+
+    .blinky { background-color: #ef4444; box-shadow: 0 0 10px rgba(239, 68, 68, 0.6); }
+    .pinky { background-color: #ec4899; box-shadow: 0 0 10px rgba(236, 72, 153, 0.6); }
+    .inky { background-color: #06b6d4; box-shadow: 0 0 10px rgba(6, 182, 212, 0.6); }
+    .clyde { background-color: #f97316; box-shadow: 0 0 10px rgba(249, 115, 22, 0.6); }
+
+    .scared-ghost {
+      background-color: #3b82f6 !important;
+      box-shadow: 0 0 15px #00f2fe !important;
+      animation: flash-scared 0.4s infinite alternate;
+    }
+    .scared-ghost::before, .scared-ghost::after {
+      background-color: #fca5a5; box-shadow: none; height: 20%; top: 30%;
+    }
+    @keyframes flash-scared { to { background-color: #e2e8f0 !important; box-shadow: 0 0 20px #fff !important; } }
+
+    /* =========================================
+       5. أزرار التحكم (D-PAD المودرن)
+       ========================================= */
+    .d-pad { touch-action: none; }
+    .d-pad-btn {
+      width: 55px; height: 55px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem; border-radius: 16px;
+      background: rgba(30, 41, 59, 0.6);
+      border: 1px solid rgba(0, 242, 254, 0.2);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      color: #00f2fe;
+      transition: all 0.1s ease;
+    }
+    .dark .d-pad-btn {
+      background: rgba(30, 41, 59, 0.6);
+    }
+    .d-pad-btn:active {
+      transform: scale(0.85);
+      background: #00f2fe; color: #000;
+      box-shadow: 0 0 15px #00f2fe;
+    }
+  </style>
+</head>
   
-  <body class="bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] bg-gray-100 dark:bg-gray-900 text-gray-900 dark:text-gray-100 transition-colors duration-300 flex flex-col items-center justify-start sm:justify-center p-2 w-full">
+<body class="bg-slate-50 dark:bg-cyberDark text-slate-900 dark:text-slate-100 flex flex-col items-center p-3 sm:p-5">
+
+  <!-- ================= HEADER ================= -->
+  <header class="w-full max-w-[500px] flex justify-between items-center mb-4 z-50 shrink-0">
+    <a href="../index.html" class="glass-btn px-4 py-2 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 text-cyberBlue">
+      <span>⬅</span> <span id="t-backBtn">Hub</span>
+    </a>
+    <div class="flex gap-2">
+      <button id="langToggle" class="glass-btn px-4 py-2 rounded-xl font-bold text-xs sm:text-sm text-cyberYellow">AR</button>
+      <button id="themeToggle" class="glass-btn w-9 h-9 flex items-center justify-center rounded-xl text-sm">🌓</button>
+    </div>
+  </header>
+
+  <!-- ================= PLAYER STATS ================= -->
+  <div id="playerInfoBar" class="hidden w-full max-w-[500px] flex justify-between items-center glass-panel p-3 sm:p-4 rounded-2xl mb-4 shrink-0">
+    <div class="flex items-center gap-3">
+      <div id="displayAvatar" class="w-10 h-10 sm:w-12 sm:h-12 bg-white dark:bg-slate-800 border-2 border-cyberBlue rounded-xl flex items-center justify-center text-xl sm:text-2xl shadow-neon-blue">👤</div>
+      <div>
+        <h2 id="displayName" class="font-black text-sm sm:text-lg uppercase tracking-wider text-cyberBlue truncate max-w-[120px] sm:max-w-[150px]">Player</h2>
+        <p class="text-[10px] sm:text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest mt-0.5">
+          <span id="t-highScore">BEST (XP):</span> <span id="highScore" class="text-cyberYellow font-black">0</span>
+        </p>
+      </div>
+    </div>
+    <div class="text-right bg-slate-200/50 dark:bg-slate-800/50 px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700">
+      <h3 id="t-currentScore" class="text-[9px] sm:text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">SCORE</h3>
+      <span id="score" class="text-2xl sm:text-3xl font-black text-emerald-500 dark:text-emerald-400 drop-shadow-md">0</span>
+    </div>
+  </div>
+
+  <!-- ================= GAME BOARD ================= -->
+  <main id="swipeArea" class="game-wrapper shrink-0">
+    <div class="grid"></div>
+  </main>
+  
+  <p class="text-[11px] text-cyberBlue mt-3 sm:hidden font-bold uppercase tracking-widest shrink-0 animate-pulse">Swipe to move</p>
+
+  <!-- ================= MOBILE D-PAD ================= -->
+  <div id="mobile-controls" class="d-pad flex flex-col items-center mt-2 gap-2 sm:hidden w-full max-w-[220px] shrink-0 pb-4">
+    <button id="btn-up" class="d-pad-btn">▲</button>
+    <div class="flex justify-between w-full px-4">
+      <button id="btn-left" class="d-pad-btn">◀</button>
+      <button id="btn-right" class="d-pad-btn">▶</button>
+    </div>
+    <button id="btn-down" class="d-pad-btn">▼</button>
+  </div>
+
+  <!-- ================= MODALS ================= -->
+  <!-- Start Modal -->
+  <div id="startModal" class="fixed inset-0 bg-slate-900/90 backdrop-blur-md flex items-center justify-center z-[100] px-4 hidden">
+    <div class="glass-panel p-8 rounded-[2rem] max-w-sm w-full text-center relative border border-cyberYellow/30 shadow-neon-yellow">
+      <div class="w-16 h-16 bg-cyberYellow rounded-full flex items-center justify-center text-3xl mx-auto mb-4 shadow-neon-yellow animate-bounce text-black">ᗧ</div>
+      <h1 class="text-4xl font-black mb-2 text-transparent bg-clip-text bg-gradient-to-r from-cyberYellow to-orange-500">PAC-MAN</h1>
+      <p class="text-slate-300 dark:text-slate-400 text-xs mb-6 font-semibold uppercase tracking-widest">Mentra Arcade</p>
+
+      <div class="mb-5 text-left">
+        <label class="block text-xs font-bold mb-2 text-slate-200 dark:text-slate-300 uppercase tracking-wider">Player Name:</label>
+        <input type="text" id="playerNameInput" dir="ltr" class="w-full p-3 rounded-xl border border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:border-cyberYellow text-center font-bold text-lg transition-colors">
+      </div>
+      
+      <div class="mb-8 text-left">
+        <label class="block text-xs font-bold mb-2 text-slate-200 dark:text-slate-300 uppercase tracking-wider">Select Avatar:</label>
+        <div class="flex justify-center gap-3" id="avatarSelection">
+          <button class="avatar-btn text-2xl p-2.5 rounded-xl bg-white dark:bg-slate-800 border-2 border-transparent transition-all" data-avatar="😎">😎</button>
+          <button class="avatar-btn text-2xl p-2.5 rounded-xl bg-white dark:bg-slate-800 border-2 border-cyberYellow bg-yellow-500/10 scale-110 shadow-neon-yellow transition-all" data-avatar="🤖">🤖</button>
+          <button class="avatar-btn text-2xl p-2.5 rounded-xl bg-white dark:bg-slate-800 border-2 border-transparent transition-all" data-avatar="👻">👻</button>
+        </div>
+      </div>
+      
+      <button id="startGameBtn" class="w-full bg-cyberYellow hover:bg-yellow-500 text-black font-black py-4 rounded-xl shadow-neon-yellow transform active:scale-95 transition-all uppercase tracking-widest">Enter Maze 🚀</button>
+    </div>
+  </div>
+
+  <!-- Game Over Modal -->
+  <div id="gameOverModal" class="fixed inset-0 bg-slate-900/95 backdrop-blur-lg flex flex-col items-center justify-center z-[100] hidden">
+      <div class="text-center animate-pulse mb-6">
+        <span class="text-6xl">👻</span>
+      </div>
+      <h1 id="gameResultTitle" class="text-5xl sm:text-6xl font-black text-cyberPink mb-2 drop-shadow-[0_0_15px_rgba(255,0,127,0.8)] tracking-tighter uppercase">GAME OVER</h1>
+      <p class="text-slate-300 text-lg sm:text-xl mb-8 font-semibold tracking-wider">Final Score: <span id="finalScore" class="text-cyberYellow font-black text-3xl ml-2">0</span></p>
+      
+      <button onclick="location.reload()" class="bg-transparent border-2 border-cyberBlue text-cyberBlue font-black px-10 py-4 rounded-full hover:bg-cyberBlue hover:text-black active:scale-95 transition-all shadow-[0_0_15px_rgba(0,242,254,0.3)] hover:shadow-neon-blue uppercase tracking-widest">
+        Play Again
+      </button>
+  </div>
+
+  <script>
+    const htmlEl = document.documentElement;
+    const themeBtn = document.getElementById('themeToggle');
+    const langBtn = document.getElementById('langToggle');
     
-    <div class="w-full max-w-[500px] flex justify-between items-center mb-2 z-50 mt-1 sm:mt-0">
-      <a href="../index.html" class="px-3 py-1.5 bg-white/50 dark:bg-black/40 backdrop-blur-md border border-gray-200 dark:border-white/20 rounded-xl shadow-sm hover:bg-white/80 transition-all font-bold text-xs sm:text-sm flex items-center gap-2">
-        <span>⬅</span> <span id="t-backBtn">Hub</span>
-      </a>
-      <div class="flex gap-2">
-        <button id="langToggle" class="px-3 py-1.5 bg-white/50 dark:bg-black/40 backdrop-blur-md border border-gray-200 dark:border-white/20 rounded-xl shadow-sm font-bold text-xs sm:text-sm">AR</button>
-        <button id="themeToggle" class="w-8 h-8 flex items-center justify-center bg-white/50 dark:bg-black/40 backdrop-blur-md border border-gray-200 dark:border-white/20 rounded-xl shadow-sm text-sm">🌓</button>
-      </div>
-    </div>
+    let currentTheme = localStorage.getItem('MentraSuite_Theme') || 'dark';
 
-    <div id="playerInfoBar" class="hidden w-full max-w-[500px] flex justify-between items-center bg-white/70 dark:bg-black/60 backdrop-blur-xl border border-white/20 p-2 sm:p-3 rounded-2xl shadow-md mb-2 transition-all">
-      <div class="flex items-center gap-2">
-        <span id="displayAvatar" class="text-2xl sm:text-3xl bg-gray-200 dark:bg-gray-800 p-1.5 rounded-full shadow-inner border border-gray-300 dark:border-gray-700">👤</span>
-        <div>
-          <h2 id="displayName" class="font-bold text-sm sm:text-lg uppercase text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-purple-600 dark:from-yellow-300 dark:to-yellow-500 truncate max-w-[100px] sm:max-w-[150px]">Player</h2>
-          <p class="text-[9px] sm:text-[10px] font-bold text-gray-600 dark:text-gray-400"><span id="t-highScore">BEST:</span> <span id="highScore" class="text-yellow-500">0</span></p>
-        </div>
-      </div>
-      <div class="text-right">
-        <h3 id="t-currentScore" class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">SCORE</h3>
-        <span id="score" class="text-2xl sm:text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-green-500 to-emerald-600">0</span>
-      </div>
-    </div>
+    function applyTheme(theme) {
+      if (theme === 'dark') {
+        htmlEl.classList.add('dark');
+        themeBtn.innerText = '☀️';
+      } else {
+        htmlEl.classList.remove('dark');
+        themeBtn.innerText = '🌙';
+      }
+    }
 
-    <div id="swipeArea" class="game-wrapper relative bg-black/90 backdrop-blur-md p-1.5 rounded-xl shadow-xl dark:shadow-glow-blue border-2 border-gray-400 dark:border-gray-700 w-full max-w-[500px] flex items-center justify-center overflow-hidden">
-      <div class="grid w-full h-full rounded border border-gray-800/50"></div>
-    </div>
-    
-    <p class="text-[10px] text-gray-500 mt-2 sm:hidden font-bold">Swipe on board to move!</p>
+    themeBtn.addEventListener('click', () => {
+      currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+      localStorage.setItem('MentraSuite_Theme', currentTheme);
+      applyTheme(currentTheme);
+    });
 
-    <div id="mobile-controls" class="flex flex-col items-center mt-2 gap-1 sm:hidden w-full max-w-[250px]">
-      <button id="btn-up" class="control-btn w-12 h-12 rounded-full text-2xl flex items-center justify-center">⬆️</button>
-      <div class="flex justify-between w-full px-6">
-        <button id="btn-left" class="control-btn w-12 h-12 rounded-full text-2xl flex items-center justify-center">⬅️</button>
-        <button id="btn-right" class="control-btn w-12 h-12 rounded-full text-2xl flex items-center justify-center">➡️</button>
-      </div>
-      <button id="btn-down" class="control-btn w-12 h-12 rounded-full text-2xl flex items-center justify-center">⬇️</button>
-    </div>
+    applyTheme(currentTheme);
 
-    <div id="startModal" class="fixed inset-0 bg-black/90 backdrop-blur-md items-center justify-center z-[100] px-4 hidden">
-      <div class="bg-white/95 dark:bg-slate-900 border border-gray-200 dark:border-gray-700 p-6 rounded-3xl shadow-2xl max-w-sm w-full text-center relative">
-        <h1 class="text-4xl font-black mb-4 text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 to-yellow-600">PAC-MAN</h1>
-        <div class="mb-4 text-left">
-          <label class="block text-xs font-bold mb-1 dark:text-gray-300">Player Name:</label>
-          <input type="text" id="playerNameInput" dir="ltr" class="w-full p-3 rounded-xl border bg-gray-50 dark:bg-gray-800 text-black dark:text-white focus:outline-none focus:border-yellow-400 text-center font-bold">
-        </div>
-        <div class="mb-6 text-left">
-          <label class="block text-xs font-bold mb-1 dark:text-gray-300">Avatar:</label>
-          <div class="flex justify-center gap-3" id="avatarSelection">
-            <button class="avatar-btn text-2xl p-2 rounded-lg bg-gray-200 dark:bg-gray-800" data-avatar="😎">😎</button>
-            <button class="avatar-btn text-2xl p-2 rounded-lg bg-gray-200 dark:bg-gray-800" data-avatar="🤖">🤖</button>
-            <button class="avatar-btn text-2xl p-2 rounded-lg bg-gray-200 dark:bg-gray-800" data-avatar="👻">👻</button>
-          </div>
-        </div>
-        <button id="startGameBtn" class="w-full bg-yellow-400 hover:bg-yellow-500 text-black font-black py-3 rounded-xl shadow-lg transform active:scale-95 transition">START GAME</button>
-      </div>
-    </div>
+    let currentLang = localStorage.getItem('MentraSuite_Lang') || 'en';
+    langBtn.addEventListener('click', () => {
+       currentLang = currentLang === 'en' ? 'ar' : 'en';
+       localStorage.setItem('MentraSuite_Lang', currentLang);
+       window.location.reload(); 
+    });
+  </script>
 
-    <div id="gameOverModal" class="fixed inset-0 bg-black/90 backdrop-blur-md items-center justify-center z-[100] hidden">
-        <div class="text-center">
-            <h1 id="gameResultTitle" class="text-5xl sm:text-6xl font-black text-red-500 mb-2 drop-shadow-lg">GAME OVER</h1>
-            <p class="text-white text-lg sm:text-xl mb-6">Score: <span id="finalScore" class="text-yellow-400 font-bold">0</span></p>
-            <button onclick="location.reload()" class="bg-yellow-400 text-black font-black px-8 py-3 rounded-full hover:scale-105 active:scale-95 transition-transform shadow-[0_0_15px_rgba(253,224,71,0.5)]">PLAY AGAIN</button>
-        </div>
-    </div>
-
-    <script src="app.js"></script>
-  </body>
+  <script src="app.js"></script>
+</body>
 </html>

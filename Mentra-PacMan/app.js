@@ -13,10 +13,10 @@ document.addEventListener('DOMContentLoaded', () => {
     function applyTheme(theme) {
         if (theme === 'dark') {
             htmlEl.classList.add('dark');
-            themeBtn.innerText = '☀️';
+            if(themeBtn) themeBtn.innerText = '☀️';
         } else {
             htmlEl.classList.remove('dark');
-            themeBtn.innerText = '🌙';
+            if(themeBtn) themeBtn.innerText = '🌙';
         }
     }
 
@@ -34,10 +34,15 @@ document.addEventListener('DOMContentLoaded', () => {
     function applyLanguage(lang) {
         const t = translations[lang];
         htmlEl.lang = lang; htmlEl.dir = t.dir;
-        langBtn.innerText = t.langBtn;
-        document.getElementById('t-backBtn').innerText = t.back;
-        document.getElementById('t-highScore').innerText = t.high;
-        document.getElementById('t-currentScore').innerText = t.cur;
+        if(langBtn) langBtn.innerText = t.langBtn;
+        
+        const backBtn = document.getElementById('t-backBtn');
+        const highSc = document.getElementById('t-highScore');
+        const curSc = document.getElementById('t-currentScore');
+        
+        if(backBtn) backBtn.innerText = t.back;
+        if(highSc) highSc.innerText = t.high;
+        if(curSc) curSc.innerText = t.cur;
     }
 
     function toggleLanguage() {
@@ -46,8 +51,8 @@ document.addEventListener('DOMContentLoaded', () => {
         applyLanguage(currentLang);
     }
 
-    themeBtn.addEventListener('click', toggleTheme);
-    langBtn.addEventListener('click', toggleLanguage);
+    if(themeBtn) themeBtn.addEventListener('click', toggleTheme);
+    if(langBtn) langBtn.addEventListener('click', toggleLanguage);
     applyTheme(currentTheme);
     applyLanguage(currentLang);
 
@@ -67,6 +72,14 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     function checkProfile() {
+        if (!db.objectStoreNames.contains("UserData")) {
+            // كإجراء احتياطي لو المتجر مش موجود
+            document.getElementById('startModal').classList.remove('hidden');
+            document.getElementById('startModal').classList.add('flex');
+            setupRegistration();
+            return;
+        }
+
         const transaction = db.transaction(["UserData"], "readonly");
         const store = transaction.objectStore("UserData");
         
@@ -95,6 +108,7 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('displayAvatar').innerText = playerAvatar;
         document.getElementById('highScore').innerText = bestScore;
         document.getElementById('playerInfoBar').classList.remove('hidden');
+        document.getElementById('playerInfoBar').classList.add('flex');
     }
 
     function saveBestScore(newScore) {
@@ -118,94 +132,77 @@ document.addEventListener('DOMContentLoaded', () => {
 
         document.getElementById('startGameBtn').onclick = () => {
             const name = document.getElementById('playerNameInput').value.trim();
-            if(!name) return alert("Enter Name!");
+            if(!name) return alert(currentLang === 'ar' ? "أدخل اسمك أولاً!" : "Enter Name!");
             const tx = db.transaction(["UserData"], "readwrite");
             tx.objectStore("UserData").put({ id: "profile", name: name, avatar: selected });
             
             playerName = name; playerAvatar = selected;
             document.getElementById('startModal').classList.add('hidden');
+            document.getElementById('startModal').classList.remove('flex');
             updatePlayerUI();
             startGameLogic();
         };
     }
 
     /* =========================================================
-       3. محرك اللعبة المطور (الحل الحاسم والنهائي لجمود الحركة واختفاء الأشباح)
+       3. محرك اللعبة المطور (سريع جداً وخفيف على الموبايل)
     ========================================================= */
     let ghostTimerIds = [];
 
-    // حقن نظام CSS سحري فائق القوة لمنع التشوهات أثناء الـ Zoom وتغيير حجم الشاشة
+    // حقن CSS حماية المتاهة
     const styleFix = document.createElement('style');
     styleFix.innerHTML = `
-        /* --- [ تعديل جوهري: حماية المتاهة من التشويه أثناء الـ Zoom ] --- */
         .grid { 
             display: grid !important;
             grid-template-columns: repeat(28, 1fr) !important;
             grid-template-rows: repeat(28, 1fr) !important;
             width: 100% !important;
-            max-width: min(95vw, 62vh) !important; /* يمنع اللعبة من تخطي الشاشة أو الدخول في الكارت العلوي */
-            aspect-ratio: 1 / 1 !important; /* يحافظ على أبعاد المتاهة مربعة تماماً 1:1 في كل الظروف */
-            margin: 15px auto !important; /* يوسط اللعبة بشكل مثالي */
+            max-width: min(95vw, 62vh) !important;
+            aspect-ratio: 1 / 1 !important;
+            margin: 15px auto !important;
             direction: ltr !important; 
             position: relative; 
             background-color: #000 !important; 
             box-sizing: border-box !important;
-            border: 4px solid #1e40af !important; /* إطار أزرق أنيق لحماية حدود اللعبة */
+            border: 4px solid #1e40af !important;
             border-radius: 12px !important;
-            overflow: hidden !important; /* يمنع أي خروج برمجى للعناصر */
+            overflow: hidden !important; 
+            contain: strict !important; /* قفل الـ Layout لتسريع الريندر */
         }
         
-        /* ضبط جدران وممرات اللعبة لتتناسب ديناميكياً بدون تمدد غريب */
         .grid div { 
-            width: 100%;
-            height: 100%;
-            box-sizing: border-box;
-            position: relative; 
-            transition: background-color 0.12s linear, transform 0.12s linear !important; 
+            width: 100%; height: 100%; box-sizing: border-box; position: relative; 
         }
-        /* ------------------------------------------------------------- */
         
-        /* فرض ظهور باكمان صلب وبارز فوق الممرات */
         .grid div.pac-man {
             background-color: #FFD700 !important; 
-            background-image: none !important;
             border-radius: 50% !important;
             box-shadow: 0 0 14px #FFD700, inset 0 0 4px #000 !important;
-            opacity: 1 !important;
-            visibility: visible !important;
             z-index: 999 !important;
-            transform: scale(1.15) !important;
+            transform: scale(1.15) translateZ(0) !important; /* استخدام كارت الشاشة */
+            will-change: transform;
         }
 
-        /* منع اختفاء الأشباح: فرض ألوان نيون صلبة ومجسمة مع إنهاء الشفافية */
         .grid div.ghost {
             border-radius: 50% 50% 0 0 !important;
-            opacity: 1 !important;
-            visibility: visible !important;
             z-index: 990 !important;
-            transform: scale(1.1) !important;
-            background-image: none !important;
+            transform: scale(1.1) translateZ(0) !important;
+            will-change: transform;
         }
         
-        /* تلوين كل شبح بلونه الكلاسيكي الصريح لمنع تأثره بالخلفيات */
         .grid div.blinky { background-color: #FF0000 !important; box-shadow: 0 0 12px #FF0000 !important; }
         .grid div.pinky  { background-color: #FFB8FF !important; box-shadow: 0 0 12px #FFB8FF !important; }
         .grid div.inky   { background-color: #00FFFF !important; box-shadow: 0 0 12px #00FFFF !important; }
         .grid div.clyde  { background-color: #FFB852 !important; box-shadow: 0 0 12px #FFB852 !important; }
         
-        /* وضع الخوف للأشباح (أزرق نيون) */
         .grid div.scared-ghost {
             background-color: #3d00ff !important;
             box-shadow: 0 0 14px #3d00ff, inset 0 0 4px #fff !important;
         }
 
-        /* إخفاء الجوائز المأكولة بشكل صحيح وسلس مع بقاء ممرات الـ Grid ثابتة */
         .eaten-dot {
             background: transparent !important;
-            background-image: none !important;
-        }
-        .eaten-dot::before, .eaten-dot::after {
-            display: none !important;
+            box-shadow: none !important;
         }
     `;
     document.head.appendChild(styleFix);
@@ -215,13 +212,18 @@ document.addEventListener('DOMContentLoaded', () => {
         ghostTimerIds = [];
         
         const grid = document.querySelector('.grid');
-        if (grid) grid.innerHTML = ''; 
+        if (!grid) return;
+        grid.innerHTML = ''; 
 
         const scoreDisplay = document.getElementById('score');
         const width = 28;
         let score = 0;
         let isGameOver = false;
-        scoreDisplay.innerHTML = score; 
+        
+        // التحسين الذهبي: حساب إجمالي النقاط في الذاكرة بدل البحث في الـ DOM
+        let totalDotsInGame = 0; 
+        
+        if(scoreDisplay) scoreDisplay.innerHTML = score; 
         let squares = [];
 
         const layout = [
@@ -255,16 +257,29 @@ document.addEventListener('DOMContentLoaded', () => {
             1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
         ];
 
+        // التحسين الذهبي 2: استخدام DocumentFragment لبناء المتاهة في الذاكرة ثم وضعها مرة واحدة
+        const fragment = document.createDocumentFragment();
+
         function createBoard() {
             for (let i = 0; i < layout.length; i++) {
                 const square = document.createElement('div');
-                grid.appendChild(square);
                 squares.push(square);
-                if (layout[i] === 0) square.classList.add('pac-dot');
-                else if (layout[i] === 1) square.classList.add('wall');
-                else if (layout[i] === 2) square.classList.add('ghost-lair');
-                else if (layout[i] === 3) square.classList.add('power-pellet');
+                
+                if (layout[i] === 0) {
+                    square.classList.add('pac-dot');
+                    totalDotsInGame++; // إضافة للذاكرة
+                } else if (layout[i] === 1) {
+                    square.classList.add('wall');
+                } else if (layout[i] === 2) {
+                    square.classList.add('ghost-lair');
+                } else if (layout[i] === 3) {
+                    square.classList.add('power-pellet');
+                    totalDotsInGame++; // إضافة للذاكرة
+                }
+                
+                fragment.appendChild(square);
             }
+            grid.appendChild(fragment); // وضع الـ 784 مربع دفعة واحدة
         }
         createBoard();
 
@@ -280,23 +295,28 @@ document.addEventListener('DOMContentLoaded', () => {
             squares[pacmanCurrentIndex].style.transform = 'none';
             
             let nextIndex = pacmanCurrentIndex;
-            if (direction === 1 && !squares[pacmanCurrentIndex + 1].classList.contains('wall') && !squares[pacmanCurrentIndex + 1].classList.contains('ghost-lair')) nextIndex += 1;
-            else if (direction === -1 && !squares[pacmanCurrentIndex - 1].classList.contains('wall') && !squares[pacmanCurrentIndex - 1].classList.contains('ghost-lair')) nextIndex -= 1;
-            else if (direction === -width && !squares[pacmanCurrentIndex - width].classList.contains('wall') && !squares[pacmanCurrentIndex - width].classList.contains('ghost-lair')) nextIndex -= width;
-            else if (direction === width && !squares[pacmanCurrentIndex + width].classList.contains('wall') && !squares[pacmanCurrentIndex + width].classList.contains('ghost-lair')) nextIndex += width;
+            
+            // تسريع عملية فحص الجدران
+            const nextSquare = squares[pacmanCurrentIndex + direction];
+            if (nextSquare && !nextSquare.classList.contains('wall') && !nextSquare.classList.contains('ghost-lair')) {
+                nextIndex += direction;
+            }
 
             pacmanCurrentIndex = nextIndex;
 
+            // البوابات الجانبية
             if (pacmanCurrentIndex === 364) pacmanCurrentIndex = 391;
             else if (pacmanCurrentIndex === 391) pacmanCurrentIndex = 364;
 
             squares[pacmanCurrentIndex].classList.add('pac-man');
             
-            // تدوير انسيابي ومجسم متناسق مع النقلة
-            if (direction === 1) squares[pacmanCurrentIndex].style.transform = 'scale(1.15) rotate(0deg)';
-            else if (direction === -1) squares[pacmanCurrentIndex].style.transform = 'scale(1.15) rotate(180deg)';
-            else if (direction === -width) squares[pacmanCurrentIndex].style.transform = 'scale(1.15) rotate(270deg)';
-            else if (direction === width) squares[pacmanCurrentIndex].style.transform = 'scale(1.15) rotate(90deg)';
+            // تدوير باكمان بسلاسة 
+            let rot = '0deg';
+            if (direction === -1) rot = '180deg';
+            else if (direction === -width) rot = '270deg';
+            else if (direction === width) rot = '90deg';
+            
+            squares[pacmanCurrentIndex].style.transform = `scale(1.15) rotate(${rot}) translateZ(0)`;
 
             pacDotEaten(); 
             powerPelletEaten(); 
@@ -312,41 +332,52 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         document.addEventListener('keydown', (e) => {
+            if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].indexOf(e.code) > -1) {
+                e.preventDefault(); // منع الصفحة من السكرول أثناء اللعب بالأسهم
+            }
             if (e.key === "ArrowLeft" || e.key === "a") handleInput(-1);
             else if (e.key === "ArrowRight" || e.key === "d") handleInput(1);
             else if (e.key === "ArrowUp" || e.key === "w") handleInput(-width);
             else if (e.key === "ArrowDown" || e.key === "s") handleInput(width);
         });
 
+        // ربط أزرار الموبايل
         const mobileControls = { 'btn-up': -width, 'btn-down': width, 'btn-left': -1, 'btn-right': 1 };
         for (const [id, dir] of Object.entries(mobileControls)) {
             const btn = document.getElementById(id);
             if(btn) {
-                btn.addEventListener('touchstart', (e) => { e.preventDefault(); handleInput(dir); }, {passive: false});
-                btn.addEventListener('mousedown', (e) => { handleInput(dir); });
+                btn.addEventListener('touchstart', (e) => { 
+                    e.preventDefault(); // لمنع الضغط المزدوج
+                    handleInput(dir); 
+                }, {passive: false});
+                btn.addEventListener('mousedown', () => { handleInput(dir); });
             }
         }
 
         function pacDotEaten() {
-            if (squares[pacmanCurrentIndex].classList.contains('pac-dot') && !squares[pacmanCurrentIndex].classList.contains('eaten-dot')) {
+            const currentSquare = squares[pacmanCurrentIndex];
+            if (currentSquare.classList.contains('pac-dot') && !currentSquare.classList.contains('eaten-dot')) {
                 score += 10; 
-                scoreDisplay.innerHTML = score;
-                squares[pacmanCurrentIndex].classList.add('eaten-dot');
+                totalDotsInGame--; // إنقاص من الذاكرة
+                if(scoreDisplay) scoreDisplay.innerHTML = score;
+                currentSquare.classList.add('eaten-dot');
             }
         }
 
         function powerPelletEaten() {
-            if (squares[pacmanCurrentIndex].classList.contains('power-pellet') && !squares[pacmanCurrentIndex].classList.contains('eaten-dot')) {
+            const currentSquare = squares[pacmanCurrentIndex];
+            if (currentSquare.classList.contains('power-pellet') && !currentSquare.classList.contains('eaten-dot')) {
                 score += 50; 
-                scoreDisplay.innerHTML = score;
-                squares[pacmanCurrentIndex].classList.add('eaten-dot');
+                totalDotsInGame--; // إنقاص من الذاكرة
+                if(scoreDisplay) scoreDisplay.innerHTML = score;
+                currentSquare.classList.add('eaten-dot');
                 ghosts.forEach(ghost => ghost.isScared = true);
                 setTimeout(() => ghosts.forEach(ghost => ghost.isScared = false), 8000);
             }
         }
 
         /* =========================================================
-           4. نظام حركة الأشباح الانسيابي فائق الظهور
+           4. نظام حركة الأشباح
         ========================================================= */
         class Ghost {
             constructor(className, startIndex, speed) {
@@ -370,9 +401,12 @@ document.addEventListener('DOMContentLoaded', () => {
             let ghostDirection = directions[Math.floor(Math.random() * directions.length)];
             
             ghost.timerId = setInterval(function() {
+                if(isGameOver) return;
+
                 squares[ghost.currentIndex].classList.remove(ghost.className, 'ghost', 'scared-ghost');
                 
-                if (!squares[ghost.currentIndex + ghostDirection].classList.contains('wall') && !squares[ghost.currentIndex + ghostDirection].classList.contains('ghost')) {
+                const nextSquare = squares[ghost.currentIndex + ghostDirection];
+                if (nextSquare && !nextSquare.classList.contains('wall') && !nextSquare.classList.contains('ghost')) {
                     ghost.currentIndex += ghostDirection;
                 } else {
                     ghostDirection = directions[Math.floor(Math.random() * directions.length)];
@@ -385,7 +419,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     squares[ghost.currentIndex].classList.remove(ghost.className, 'ghost', 'scared-ghost');
                     ghost.currentIndex = ghost.startIndex; 
                     score += 100;
-                    scoreDisplay.innerHTML = score; 
+                    if(scoreDisplay) scoreDisplay.innerHTML = score; 
                     squares[ghost.currentIndex].classList.add(ghost.className, 'ghost');
                 }
                 checkForGameOver();
@@ -398,22 +432,32 @@ document.addEventListener('DOMContentLoaded', () => {
                 isGameOver = true; 
                 ghosts.forEach(ghost => clearInterval(ghost.timerId));
                 saveBestScore(score);
+                
                 document.getElementById('finalScore').innerText = score;
-                document.getElementById('gameOverModal').classList.remove('hidden');
-                document.getElementById('gameOverModal').classList.add('flex');
+                const modal = document.getElementById('gameOverModal');
+                if(modal) {
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+                }
             }
         }
 
+        // تم الاستغناء عن الفلتر المدمر للمعالج، واستخدام الذاكرة فقط! 🚀
         function checkForWin() {
-            const remainingDots = squares.filter(s => (s.classList.contains('pac-dot') || s.classList.contains('power-pellet')) && !s.classList.contains('eaten-dot')).length;
-            if (remainingDots === 0) {
+            if (totalDotsInGame <= 0) {
                 isGameOver = true; 
                 ghosts.forEach(ghost => clearInterval(ghost.timerId));
                 saveBestScore(score);
-                document.getElementById('gameResultTitle').innerText = "YOU WIN!";
+                
+                const title = document.getElementById('gameResultTitle');
+                if(title) title.innerText = currentLang === 'ar' ? "أنت فزت!" : "YOU WIN!";
+                
                 document.getElementById('finalScore').innerText = score;
-                document.getElementById('gameOverModal').classList.remove('hidden');
-                document.getElementById('gameOverModal').classList.add('flex');
+                const modal = document.getElementById('gameOverModal');
+                if(modal) {
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+                }
             }
         }
     }

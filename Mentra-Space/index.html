@@ -4,10 +4,10 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=0" />
     <title>Mentra-Space | MentraSuite</title>
-
+    <link rel="icon" href="../icon.png">
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Space+Grotesk:wght@400;600;700&family=Poppins:wght@400;600;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
-    
+    <link rel="icon" href="../icon.png">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
       tailwind.config = {
@@ -42,32 +42,36 @@
     <script src="scripts/arena_effects.js"></script>
 
     <style>
+        /* إعدادات الأداء الأساسية */
         html, body { 
             overscroll-behavior: none; 
             margin: 0; padding: 0; 
             touch-action: none; 
             -webkit-user-select: none;
             user-select: none;
+            overflow-x: hidden;
         }
         body { 
-            transition: background-color 0.5s ease, color 0.5s ease;
-            background-image: radial-gradient(circle at 50% 50%, rgba(99, 102, 241, 0.08) 0%, transparent 80%);
+            transition: background-color 0.3s ease, color 0.3s ease;
+            background-image: radial-gradient(circle at 50% 50%, rgba(99, 102, 241, 0.05) 0%, transparent 80%);
         }
         html[lang="ar"] body { font-family: 'Cairo', sans-serif !important; }
 
+        /* تأثير الزجاج المخفف ليتناسب مع الموبايل بدون تعليق */
         .glass-btn {
-            background: rgba(255, 255, 255, 0.6);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(4px); /* تخفيف البلور لتسريع الريندر */
+            -webkit-backdrop-filter: blur(4px);
             border: 1px solid rgba(255, 255, 255, 0.3);
             transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
         }
         .dark .glass-btn {
-            background: rgba(30, 41, 59, 0.7);
+            background: rgba(30, 41, 59, 0.8);
             border: 1px solid rgba(255, 255, 255, 0.08);
         }
         .glass-btn:active { transform: scale(0.95); }
 
+        /* حاوية اللعبة - عزل كامل لمنع اللاج */
         .game-canvas-wrapper {
             position: relative; 
             width: 100%;
@@ -79,9 +83,14 @@
             box-shadow: 0 15px 40px rgba(0,0,0,0.5);
             border: 2px solid rgba(99, 102, 241, 0.4);
             background: #000;
+            
+            /* أسطر الذهب لسرعة الموبايل */
+            contain: strict; /* يمنع المتصفح من حساب باقي الصفحة */
+            transform: translateZ(0); /* تشغيل كارت الشاشة */
+            will-change: transform;
         }
         .dark .game-canvas-wrapper {
-            box-shadow: 0 0 40px rgba(99, 102, 241, 0.2);
+            box-shadow: 0 0 30px rgba(99, 102, 241, 0.15);
         }
 
         #canvas {
@@ -96,14 +105,17 @@
             cursor: crosshair;
             outline: none;
             -webkit-tap-highlight-color: transparent;
+            image-rendering: pixelated; /* تسريع معالجة الصور الثلاثية الأبعاد */
+            transform: translateZ(0);
         }
 
+        /* أزرار الحركة */
         .mobile-btn {
             width: 50px;
             height: 50px;
             border-radius: 50%;
             background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(10px);
+            backdrop-filter: blur(4px);
             border: 1px solid rgba(99, 102, 241, 0.5);
             display: flex;
             align-items: center;
@@ -113,7 +125,7 @@
             color: #fff;
             user-select: none;
             touch-action: none;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
             transition: transform 0.1s ease;
         }
         .dark .mobile-btn { background: rgba(0, 0, 0, 0.5); }
@@ -127,8 +139,9 @@
     </style>
 </head>
 
-<body class="bg-slate-50 dark:bg-[#050814] text-slate-900 dark:text-slate-100 min-h-screen flex flex-col items-center p-3 sm:p-5 overflow-x-hidden select-none">
+<body class="bg-slate-50 dark:bg-[#050814] text-slate-900 dark:text-slate-100 min-h-screen flex flex-col items-center p-2 sm:p-5 overflow-x-hidden select-none">
 
+    <!-- Navbar -->
     <div class="w-full max-w-[600px] flex justify-between items-center mb-3 z-50">
         <a href="../index.html" class="glass-btn px-4 py-2 rounded-xl shadow-sm font-bold text-xs sm:text-sm flex items-center gap-2">
             <span>⬅</span> <span id="t-backBtn">Hub</span>
@@ -139,9 +152,10 @@
         </div>
     </div>
 
+    <!-- Player Profile -->
     <div id="userProfileBadge" class="hidden w-full max-w-[600px] justify-between items-center glass-btn p-3 rounded-2xl shadow-md mb-3 z-50">
         <div class="flex items-center gap-3 w-full">
-            <span id="displayAvatar" class="text-2xl bg-white/80 dark:bg-slate-800/80 p-2 rounded-xl shadow-inner border border-white/20 dark:border-slate-700/50">👤</span>
+            <span id="displayAvatar" class="text-2xl bg-white dark:bg-slate-800 p-2 rounded-xl shadow-inner border border-gray-200 dark:border-slate-700">👤</span>
             <div class="flex-1">
                 <h2 id="displayName" class="font-black text-sm sm:text-lg uppercase bg-clip-text text-transparent bg-gradient-to-r from-spaceIndigo to-neonPurple truncate">Player</h2>
                 <p id="t-bestScoreLabel" class="text-[9px] sm:text-[10px] font-bold text-slate-500 uppercase tracking-widest mt-0.5">SPACE SCORE (XP): <span id="bestScoreDisplay" class="text-spaceIndigo text-sm font-black ml-1">0</span></p>
@@ -150,12 +164,14 @@
         </div>
     </div>
 
+    <!-- Game Canvas -->
     <div class="w-full px-2 sm:px-0 animate__animated animate__zoomIn z-40 relative flex justify-center">
         <div class="game-canvas-wrapper" id="canvasContainer" dir="ltr">
             <canvas id="canvas" width="600" height="600"></canvas>
         </div>
     </div>
 
+    <!-- Mobile Controls -->
     <div class="w-full max-w-[600px] mt-4 flex justify-between items-center sm:hidden px-2 z-50">
         <div class="flex flex-col items-center gap-1">
             <div class="mobile-btn" ontouchstart="simKey(event, 87, true)" ontouchend="simKey(event, 87, false)">W</div>
@@ -173,13 +189,15 @@
         </div>
     </div>
 
+    <!-- Desktop Instructions -->
     <div class="w-full max-w-[600px] mt-4 glass-btn p-3 rounded-xl text-center text-xs text-slate-500 dark:text-slate-400 font-bold hidden sm:block">
         <p id="t-instructions">🚀 Use WASD to move • Mouse to aim/shoot • ESC to Pause</p>
     </div>
 
     <div id="results-wrapper"><div id="results"></div></div>
 
-    <div id="onboardingModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-xl z-[100] flex items-center justify-center hidden px-4">
+    <!-- Onboarding Modal -->
+    <div id="onboardingModal" class="fixed inset-0 bg-slate-950/90 backdrop-blur-sm z-[100] flex items-center justify-center hidden px-4">
         <div class="bg-white/95 dark:bg-slate-900 border border-white/20 dark:border-slate-800 p-6 sm:p-8 rounded-3xl shadow-2xl w-full max-w-sm text-center">
             <div class="w-16 h-16 bg-gradient-to-tr from-spaceIndigo to-neonPurple text-white rounded-2xl flex items-center justify-center text-3xl mx-auto mb-4 shadow-neonSpace transform rotate-12">🛸</div>
             <h2 id="modalTitle" class="text-2xl sm:text-3xl font-black mb-1 bg-gradient-to-r from-spaceIndigo to-neonPurple bg-clip-text text-transparent">Mentra-Space</h2>
@@ -284,14 +302,13 @@
         }, 1000);
 
         /* =========================================================
-           3. أندرويد: محاكي الكيبورد والماوس الدقيق
+           3. المحرك المحسن للموبايل (Touch Throttling & Fast Events)
            ========================================================= */
 
-        // منع تداخل أزرار الحركة (WASD) مع أحداث لمس الشاشة
         function simKey(e, keyCode, isDown) {
             if (e) {
                 e.preventDefault();
-                e.stopPropagation(); // مهم جداً لمنع التداخل (Multi-touch Fix)
+                e.stopPropagation();
             }
             const eventType = isDown ? 'keydown' : 'keyup';
             document.dispatchEvent(new KeyboardEvent(eventType, { bubbles: true, cancelable: true, keyCode: keyCode, which: keyCode }));
@@ -304,17 +321,12 @@
             const scaleX = canvas.width / rect.width;
             const scaleY = canvas.height / rect.height;
 
-            // 1. حساب موقع اللمسة داخل الشاشة (بكسلات حقيقية)
             const xInsideCanvas = touch.clientX - rect.left;
             const yInsideCanvas = touch.clientY - rect.top;
 
-            // 2. تحويلها لتطابق دقة محرك اللعبة (600x600)
             const mappedX = xInsideCanvas * scaleX;
             const mappedY = yInsideCanvas * scaleY;
 
-            // 3. خداع محرك اللعبة عن طريق الهندسة العكسية
-            // المحرك يقوم بالتالي: targetX = event.clientX - canvas.getBoundingClientRect().left
-            // لذلك لكي يصل للمحرك القيمة (mappedX)، يجب أن نمرر له: fakeClientX = mappedX + rect.left
             const fakeClientX = mappedX + rect.left;
             const fakeClientY = mappedY + rect.top;
 
@@ -331,33 +343,37 @@
             canvas.dispatchEvent(mouseEvent);
         }
 
-        // الاستماع للأحداث على الشاشة (الكانفاس) والتصويب مباشرة نحو الأصبع
+        /* 
+           السر هنا: Throttling (الخانق).
+           لن يتم إرسال أحداث الماوس مع كل بكسل يتحرك فيه الإصبع (وهذا ما كان يسبب اللاج).
+           بل سيتم إرسالها فقط مع كل تحديث لشاشة المتصفح (requestAnimationFrame).
+        */
+        let isTicking = false;
+
         canvas.addEventListener('touchstart', function(e) {
-            e.preventDefault(); // يمنع التمرير
-            for (let i = 0; i < e.changedTouches.length; i++) {
-                dispatchScaledMouseEvent(e.changedTouches[i], 'mousedown');
-            }
+            e.preventDefault(); 
+            dispatchScaledMouseEvent(e.changedTouches[0], 'mousedown');
         }, { passive: false });
 
         canvas.addEventListener('touchmove', function(e) {
             e.preventDefault();
-            for (let i = 0; i < e.changedTouches.length; i++) {
-                dispatchScaledMouseEvent(e.changedTouches[i], 'mousemove');
+            if (!isTicking) {
+                window.requestAnimationFrame(() => {
+                    dispatchScaledMouseEvent(e.changedTouches[0], 'mousemove');
+                    isTicking = false;
+                });
+                isTicking = true;
             }
         }, { passive: false });
 
         canvas.addEventListener('touchend', function(e) {
             e.preventDefault();
-            for (let i = 0; i < e.changedTouches.length; i++) {
-                dispatchScaledMouseEvent(e.changedTouches[i], 'mouseup');
-            }
+            dispatchScaledMouseEvent(e.changedTouches[0], 'mouseup');
         }, { passive: false });
 
         canvas.addEventListener('touchcancel', function(e) {
             e.preventDefault();
-            for (let i = 0; i < e.changedTouches.length; i++) {
-                dispatchScaledMouseEvent(e.changedTouches[i], 'mouseup');
-            }
+            dispatchScaledMouseEvent(e.changedTouches[0], 'mouseup');
         }, { passive: false });
 
     </script>

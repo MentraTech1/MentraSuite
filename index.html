@@ -4,6 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>MentraSuite - Game Hub</title>
+  
+  <!-- PWA Meta Tags -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="MentraSuite">
+  <link rel="apple-touch-icon" href="icon.png">
+  <link rel="icon" href="icon.png">
 
   <!-- Google Fonts -->
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Poppins:wght@400;600;800;900&display=swap" rel="stylesheet">
@@ -52,6 +61,9 @@
     
     .game-card:hover .game-img { transform: scale(1.05); }
     .rank-glow { text-shadow: 0 0 10px rgba(0, 242, 254, 0.5); }
+    
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } } 
+    .animate-fade-in { animation: fadeIn 0.5s ease-out forwards; }
   </style>
 </head>
 
@@ -68,7 +80,13 @@
         <div class="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-br from-brandPurple to-brandBlue rounded-xl flex items-center justify-center text-white font-black text-lg sm:text-xl shadow-lg">M</div>
         <h1 class="text-lg sm:text-2xl font-black tracking-wider bg-clip-text text-transparent bg-gradient-to-r from-brandPurple to-brandBlue" id="t-logo">MentraSuite</h1>
       </div>
-      <div class="flex gap-2 sm:gap-3">
+      
+      <div class="flex gap-2 sm:gap-3 items-center">
+        <!-- Install App Button (Hidden by default, shown via JS if PWA is ready) -->
+        <button id="installAppBtn" class="hidden items-center gap-1 sm:gap-2 px-3 py-1.5 sm:px-4 sm:py-2 bg-gradient-to-r from-brandPurple to-brandBlue text-white rounded-full font-bold text-xs sm:text-sm transition-all hover:scale-105 shadow-[0_0_15px_rgba(0,242,254,0.4)] hover:shadow-[0_0_20px_rgba(0,242,254,0.6)] border border-white/20">
+          <span id="t-installBtn">Install App</span> <span class="text-base sm:text-lg leading-none">📱</span>
+        </button>
+
         <button onclick="toggleTheme()" id="themeToggleBtn" class="w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center bg-gray-200 dark:bg-slate-800 rounded-full transition-transform hover:scale-110 shadow-inner text-sm sm:text-base">🌙</button>
         <button onclick="toggleLanguage()" id="langSwitcherBtn" class="px-3 py-1.5 sm:px-4 sm:py-2 bg-gray-200 dark:bg-slate-800 rounded-full font-bold text-xs sm:text-sm transition-transform hover:scale-110 shadow-inner">عربي</button>
       </div>
@@ -312,7 +330,7 @@
             </div>
           </div>
 
-          <!-- Mentra-Snake (New Game) -->
+          <!-- Mentra-Snake -->
           <div class="game-card glass-panel rounded-3xl overflow-hidden shadow-lg hover:shadow-2xl transition-shadow flex flex-col">
             <div class="h-36 sm:h-48 overflow-hidden relative bg-green-900 flex items-center justify-center">
               <div class="game-img absolute inset-0 bg-[url('https://images.unsplash.com/photo-1541414771441-118fb36c05d7?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80')] bg-cover bg-center opacity-50 transition-transform duration-500 mix-blend-overlay"></div>
@@ -418,7 +436,8 @@
         tetrisDesc: "Drop blocks, clear lines, and score high.", tetrisScoreLabel: "Tetris Score (XP)",
         memoryDesc: "Flip cards and find matching pairs quickly.", memoryScoreLabel: "Best Memory (XP)",
         snakeDesc: "Eat apples, grow longer, and don't hit the walls!", snakeScoreLabel: "Longest Snake (XP)",
-        playBtn: "PLAY", companyBtn: "Visit MentraTech", copyright: "© 2026 MentraTech Software Solutions. All rights reserved."
+        playBtn: "PLAY", companyBtn: "Visit MentraTech", copyright: "© 2026 MentraTech Software Solutions. All rights reserved.",
+        installBtn: "Install App"
       },
       ar: {
         dir: "rtl", switchBtn: "English", logo: "مينترا سويت", welcomeTitle: "مرحباً بك في المنصة!", welcomeSub: "أنشئ ملفك الشخصي الموحد للألعاب",
@@ -433,7 +452,8 @@
         tetrisDesc: "قم بترتيب المكعبات ومسح الخطوط للحصول على النقاط.", tetrisScoreLabel: "نقاط تيتريس (XP)",
         memoryDesc: "اقلب البطاقات واعثر على الأزواج المتطابقة بسرعة.", memoryScoreLabel: "أفضل ذاكرة (XP)",
         snakeDesc: "كُل التفاح، ازدد طولاً، ولا تصطدم بالجدران!", snakeScoreLabel: "أطول ثعبان (XP)",
-        playBtn: "العب", companyBtn: "زيارة مينترا تك", copyright: "جميع الحقوق محفوظة © 2026 لـ MentraTech Software Solutions."
+        playBtn: "العب", companyBtn: "زيارة مينترا تك", copyright: "جميع الحقوق محفوظة © 2026 لـ MentraTech Software Solutions.",
+        installBtn: "تثبيت التطبيق"
       }
     };
 
@@ -459,10 +479,14 @@
       document.getElementById("t-tetrisDesc").innerText = t.tetrisDesc; document.getElementById("t-tetrisScoreLabel").innerText = t.tetrisScoreLabel;
       document.getElementById("t-memoryDesc").innerText = t.memoryDesc; document.getElementById("t-memoryScoreLabel").innerText = t.memoryScoreLabel;
       
-      // Snake Translations
       document.getElementById("t-snakeDesc").innerText = t.snakeDesc; document.getElementById("t-snakeScoreLabel").innerText = t.snakeScoreLabel;
 
       document.getElementById("t-companyBtn").innerText = t.companyBtn; document.getElementById("t-copyright").innerText = t.copyright;
+      
+      // Update Install Button Text
+      const installTextEl = document.getElementById("t-installBtn");
+      if(installTextEl) installTextEl.innerText = t.installBtn;
+
       document.querySelectorAll(".t-playBtn").forEach(el => el.innerText = t.playBtn + " ▶");
 
       if (currentGlobalRankQuoteEn !== "") {
@@ -510,7 +534,7 @@
 
     function loadScores() {
       const store = db.transaction([storeName], "readonly").objectStore(storeName);
-      let totalXP = 0; let fetchesCompleted = 0; const totalGames = 9; // Changed to 9 for Snake
+      let totalXP = 0; let fetchesCompleted = 0; const totalGames = 9; 
       
       function checkAllFetched() {
         fetchesCompleted++;
@@ -538,7 +562,7 @@
       loadGame("space_best_score", "scoreSpaceDisplay");
       loadGame("tetris_best_score", "scoreTetrisDisplay");
       loadGame("memory_best_score", "scoreMemoryDisplay");
-      loadGame("snake_best_score", "scoreSnakeDisplay", 10); // Snake Added Here!
+      loadGame("snake_best_score", "scoreSnakeDisplay", 10);
     }
 
     function resetProfile() {
@@ -561,7 +585,52 @@
     }
 
     window.onload = () => { applyLanguage(currentLang); };
+
+    /* 6. PWA & Service Worker Logic */
+    let deferredPrompt;
+    const installBtn = document.getElementById('installAppBtn');
+
+    // تسجيل الـ Service Worker
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then(reg => console.log('Service Worker Registered!', reg.scope))
+          .catch(err => console.error('Service Worker Registration Failed!', err));
+      });
+    }
+
+    // التقاط حدث قبل التثبيت لإظهار الزر
+    window.addEventListener('beforeinstallprompt', (e) => {
+      // منع المتصفح من إظهار الإشعار الافتراضي
+      e.preventDefault();
+      deferredPrompt = e;
+      // إظهار زر التثبيت
+      installBtn.classList.remove('hidden');
+      installBtn.classList.add('flex');
+    });
+
+    // التعامل مع ضغطة زر التثبيت
+    installBtn.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      // إظهار نافذة التثبيت الرسمية
+      deferredPrompt.prompt();
+      // انتظار القرار
+      const { outcome } = await deferredPrompt.userChoice;
+      console.log(`User response to the install prompt: ${outcome}`);
+      deferredPrompt = null;
+      // إخفاء الزر بعد الاختيار
+      installBtn.classList.add('hidden');
+      installBtn.classList.remove('flex');
+    });
+
+    // التأكد من اختفاء الزر إذا تم التثبيت بنجاح
+    window.addEventListener('appinstalled', () => {
+      installBtn.classList.add('hidden');
+      installBtn.classList.remove('flex');
+      deferredPrompt = null;
+      console.log('MentraSuite has been installed successfully!');
+    });
+
   </script>
-  <style> @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } } .animate-fade-in { animation: fadeIn 0.5s ease-out forwards; } </style>
 </body>
 </html>
