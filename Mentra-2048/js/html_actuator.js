@@ -24,6 +24,9 @@ HTMLActuator.prototype.actuate = function (grid, metadata) {
     self.updateScore(metadata.score);
     self.updateBestScore(metadata.bestScore);
 
+    var undoBtn = document.querySelector(".undo-button");
+    if (undoBtn) undoBtn.disabled = !metadata.canUndo;
+
     if (metadata.terminated) {
       if (metadata.over) {
         self.message(false); // You lose

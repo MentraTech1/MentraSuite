@@ -17,6 +17,8 @@ game.GameOverScreen = me.ScreenObject.extend({
             me.save.topSteps = game.data.steps;
             game.data.newHiScore = true;
         }
+        // MentraSuite hook: report the final score to the page (saved in IndexedDB)
+        if (window.onGameOverScore) window.onGameOverScore(game.data.steps);
         me.input.bindKey(me.input.KEY.ENTER, "enter", true);
         me.input.bindKey(me.input.KEY.SPACE, "enter", false)
         me.input.bindPointer(me.input.pointer.LEFT, me.input.KEY.ENTER);

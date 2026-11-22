@@ -1,142 +1,79 @@
-/* =========================================
-   الشبكة المتجاوبة (Responsive Grid)
-========================================= */
-.grid {
-    display: grid;
-    /* المتاهة الأساسية عبارة عن 28 عمود */
-    grid-template-columns: repeat(28, 1fr); 
-    width: 100%;
-    aspect-ratio: 1 / 1; /* يحافظ على شكل المربع تماماً */
-    background-color: rgba(5, 5, 5, 0.95); /* لون أسود عميق */
-    border: 2px solid rgba(59, 130, 246, 0.3);
-    border-radius: 12px;
-    box-shadow: 0 0 25px rgba(59, 130, 246, 0.1);
-    padding: 2px;
-    gap: 1px; /* مسافة شعرة بين المربعات تدي شكل تكنولوجي */
-}
-  
-.grid div {
-    width: 100%;
-    height: 100%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
-
-/* =========================================
-   العناصر الثابتة (حيطان، نقط، طاقة)
-========================================= */
-
-/* الحيطان (تصميم سايبر-بانك/ليزر) */
-.wall {
-    background-color: rgba(30, 58, 138, 0.3);
-    border: 1px solid rgba(59, 130, 246, 0.9);
-    border-radius: 4px;
-    box-shadow: inset 0 0 10px rgba(59, 130, 246, 0.7), 0 0 5px rgba(59, 130, 246, 0.3);
-}
-
-/* بوابة بيت الأشباح */
-.ghost-lair {
-    background-color: transparent;
-    border-top: 3px solid rgba(255, 255, 255, 0.4);
-    border-radius: 2px;
-}
-
-/* النقط العادية */
-.pac-dot {
-    background-color: #fca5a5;
-    /* طريقة ذكية لتصغير النقطة باستخدام الـ border الشفاف */
-    border: 6px solid transparent; 
-    background-clip: padding-box;
-    border-radius: 50%;
-    box-shadow: 0 0 5px rgba(252, 165, 165, 0.4);
-}
-
-/* حبة الطاقة (إضاءة نيون نابضة) */
-.power-pellet {
-    background-color: #fef08a;
-    border-radius: 50%;
-    box-shadow: 0 0 15px #fef08a, 0 0 30px rgba(254, 240, 138, 0.5); 
-    animation: pulse-neon 0.7s infinite alternate;
-}
-
-@keyframes pulse-neon {
-    0% { transform: scale(0.7); opacity: 0.8; }
-    100% { transform: scale(1.2); opacity: 1; box-shadow: 0 0 25px #fef08a; }
-}
-
-/* =========================================
-   الشخصيات (باك-مان والأشباح)
-========================================= */
-
-/* باك-مان */
-.pac-man {
-    background-color: #eab308;
-    border-radius: 50%;
-    box-shadow: 0 0 15px #eab308, inset 0 0 8px #a16207; /* توهج خارجي وظل داخلي */
-    z-index: 10;
-}
-
-/* الشكل الأساسي للأشباح */
-.ghost {
-    border-radius: 50% 50% 10% 10%; /* رأس دائرية وقاعدة شبه مسطحة */
-    position: relative;
-    z-index: 5;
-}
-
-/* صناعة عيون للأشباح باستخدام CSS فقط! 👀 */
-.ghost::before, .ghost::after {
-    content: '';
-    position: absolute;
-    width: 25%;
-    height: 30%;
-    background-color: white;
-    border-radius: 50%;
-    top: 20%;
-    box-shadow: inset -1px -1px 0px 1px #000; /* بؤبؤ العين */
-}
-
-/* العين الشمال */
-.ghost::before { left: 18%; }
-/* العين اليمين */
-.ghost::after { right: 18%; }
-
-/* ألوان وتوهج كل شبح */
-.blinky { 
-    background-color: #ef4444; 
-    box-shadow: 0 0 12px rgba(239, 68, 68, 0.8); 
-}
-.pinky { 
-    background-color: #f472b6; 
-    box-shadow: 0 0 12px rgba(244, 114, 182, 0.8); 
-}
-.inky { 
-    background-color: #06b6d4; 
-    box-shadow: 0 0 12px rgba(6, 182, 212, 0.8); 
-}
-.clyde { 
-    background-color: #f97316; 
-    box-shadow: 0 0 12px rgba(249, 115, 22, 0.8); 
-}
-
-/* الشبح الخايف (اللون الأزرق النابض) */
-.scared-ghost {
-    background-color: #1d4ed8 !important; 
-    box-shadow: 0 0 15px #3b82f6 !important;
-    animation: flash-scared 0.4s infinite alternate;
-}
-
-/* تغيير لون عيون الشبح وهو خايف */
-.scared-ghost::before, .scared-ghost::after {
-    background-color: #fca5a5; /* عيون حمراء/بمبي */
-    box-shadow: none; /* إزالة بؤبؤ العين لتبدو كعيون مرعبة */
-    height: 20%;
-    top: 30%;
-}
-
-@keyframes flash-scared {
-    to { 
-        background-color: #e2e8f0 !important; 
-        box-shadow: 0 0 25px #ffffff !important; 
-    }
-}
+:root{--bg:#f1f5f9;--fg:#0f172a;--mut:#64748b;--panel:rgba(255,255,255,.75);--line:rgba(15,23,42,.1);--btn:rgba(255,255,255,.8);
+--cy:#00a8b8;--ye:#ca8a04;--pk:#ff007f;--chrome:150px;--s:min(calc(100vw - 20px),calc(100vh - var(--chrome)),720px);--s:min(calc(100vw - 20px),calc(100dvh - var(--chrome)),720px)}
+:root.dark{--bg:#0b0f19;--fg:#f1f5f9;--mut:#94a3b8;--panel:rgba(15,23,42,.65);--line:rgba(255,255,255,.08);--btn:rgba(30,41,59,.75);--cy:#00f2fe;--ye:#fde047}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{overscroll-behavior:none;background:var(--bg)}
+body{margin:0;min-height:100vh;min-height:100dvh;color:var(--fg);background:radial-gradient(circle at 50% 40%,rgba(0,242,254,.07),transparent 70%),var(--bg);
+font-family:'Space Grotesk','Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;user-select:none;-webkit-user-select:none;
+padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.hidden{display:none!important}.min0{min-width:0}
+.app{display:grid;gap:10px;justify-content:center;justify-items:center;padding:10px;width:100%;
+grid-template-areas:"hd" "st" "bd" "ct" "tip"}
+.hd{grid-area:hd}.st{grid-area:st}.bd{grid-area:bd}.ct{grid-area:ct}.tip{grid-area:tip}
+.hd,.st{width:min(100%,var(--s));min-width:min(100%,320px)}
+.hd{display:flex;justify-content:space-between;align-items:center}.row{display:flex;gap:8px}
+.btn{font:700 .8rem inherit;font-family:inherit;color:var(--fg);background:var(--btn);border:1px solid var(--line);border-radius:12px;padding:9px 14px;min-height:40px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:transform .15s,border-color .15s}
+.btn.cyan{color:var(--cy)}.btn.yellow{color:var(--ye)}.btn:hover{border-color:var(--cy)}.btn:active{transform:scale(.93)}
+.panel{background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 8px 32px rgba(0,0,0,.25)}
+.st{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;border-radius:18px}
+.st.hidden{display:none!important}
+.who{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.avatar{width:40px;height:40px;flex:none;border:2px solid var(--cy);border-radius:12px;display:grid;place-items:center;font-size:1.4rem;background:var(--btn)}
+h2{margin:0;font-size:.95rem;font-weight:900;text-transform:uppercase;color:var(--cy);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who p{margin:2px 0 0;font-size:.65rem;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.08em}.who b{color:var(--ye)}
+.lives,.score{display:flex;flex-direction:column;align-items:center;font-weight:900}
+.lives small,.score small{font-size:.6rem;color:var(--mut);letter-spacing:.1em}
+.lives span{color:var(--pk);letter-spacing:2px;font-size:.95rem}.score span{font-size:1.7rem;color:#10b981;line-height:1.1;font-variant-numeric:tabular-nums}
+.bd{position:relative;width:var(--s);aspect-ratio:1/1;touch-action:none}
+.grid{display:grid;grid-template-columns:repeat(28,1fr);grid-template-rows:repeat(28,1fr);width:100%;height:100%;direction:ltr;background:#000;
+border:3px solid #1e40af;border-radius:12px;overflow:hidden;contain:strict;box-shadow:0 0 30px rgba(0,242,254,.15)}
+.grid div{position:relative;min-width:0;min-height:0}
+.wall{background:rgba(30,58,138,.28);box-shadow:inset 0 0 0 1px rgba(0,242,254,.55)}
+.ghost-lair{border-top:2px solid rgba(255,0,127,.6)}
+.pac-dot::after,.power-pellet::after{content:'';position:absolute;border-radius:50%;background:#fca5a5;inset:35%}
+.power-pellet::after{inset:15%;background:#fde047;box-shadow:0 0 8px #fde047;animation:pulse .6s infinite alternate}
+.dot-eaten::after{display:none}
+@keyframes pulse{to{transform:scale(1.25)}}
+.pac-man{--r:0deg;background:#ffd700;border-radius:50%;z-index:5;transform:rotate(var(--r)) scale(1.15);box-shadow:0 0 12px #ffd700;animation:chomp .22s infinite}
+.pac-man[data-d="-1"]{--r:180deg}.pac-man[data-d="28"]{--r:90deg}.pac-man[data-d="-28"]{--r:270deg}
+@keyframes chomp{0%,100%{clip-path:polygon(50% 50%,100% 15%,100% 0,0 0,0 100%,100% 100%,100% 85%)}50%{clip-path:polygon(50% 50%,100% 50%,100% 0,0 0,0 100%,100% 100%,100% 50%)}}
+.ghost{border-radius:50% 50% 0 0;z-index:4;transform:scale(1.1)}
+.ghost::before,.ghost::after{content:'';position:absolute;top:22%;width:26%;height:30%;background:#fff;border-radius:50%;box-shadow:inset -1px -1px 0 1px #000}
+.ghost::before{left:15%}.ghost::after{right:15%}
+.blinky{background:#f00;box-shadow:0 0 10px #f00}.pinky{background:#ffb8ff;box-shadow:0 0 10px #ffb8ff}
+.inky{background:#0ff;box-shadow:0 0 10px #0ff}.clyde{background:#ffb852;box-shadow:0 0 10px #ffb852}
+.ghost.scared-ghost{background:#3d00ff;box-shadow:0 0 12px #3d00ff}
+.ghost.scared-ghost.ending{animation:flash .25s infinite alternate}
+@keyframes flash{to{background:#e2e8f0}}
+.overlay{position:absolute;inset:0;z-index:20;display:grid;place-items:center;text-align:center;padding:20px;border-radius:12px;background:rgba(0,0,0,.55);color:#fde047;font-weight:900;font-size:clamp(.95rem,3.5vw,1.4rem);letter-spacing:.06em;cursor:pointer;animation:blink 1.4s infinite}
+@keyframes blink{50%{opacity:.65}}
+.ct{display:none;flex-direction:column;align-items:center;gap:6px;touch-action:none}
+.mid{display:flex;gap:56px}
+.pad{width:58px;height:58px;font-size:1.4rem;border-radius:16px;color:var(--cy);background:var(--btn);border:1px solid var(--line);box-shadow:0 4px 10px rgba(0,0,0,.25);touch-action:none;cursor:pointer}
+.pad:active,.pad.on{transform:scale(.88);background:var(--cy);color:#000}
+.tip{margin:0;font-size:.7rem;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.1em;text-align:center}
+@media (hover:none) and (pointer:coarse){.ct{display:flex}:root{--chrome:340px}.tip{display:none}}
+@media (min-width:900px) and (min-height:700px){:root{--chrome:130px}}
+@media (orientation:landscape) and (max-height:560px){
+.app{grid-template-columns:auto minmax(210px,270px);grid-template-areas:"bd hd" "bd st" "bd ct" "bd tip";grid-template-rows:auto auto auto 1fr;align-content:center;align-items:start;gap:8px}
+:root{--s:min(calc(100dvh - 20px),calc(100vw - 310px),720px)}
+.hd,.st{width:100%;min-width:0}.st{flex-wrap:wrap}.pad{width:48px;height:48px}.mid{gap:44px}}
+.modal{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(2,6,23,.92);backdrop-filter:blur(8px);overflow:auto}
+.card{width:min(100%,380px);padding:28px 24px;border-radius:28px;text-align:center;border-color:rgba(253,224,71,.35);box-shadow:0 0 25px rgba(253,224,71,.3);color:#f1f5f9}
+.logo{width:60px;height:60px;margin:0 auto 12px;border-radius:50%;background:#fde047;color:#000;display:grid;place-items:center;font-size:2rem;box-shadow:0 0 20px rgba(253,224,71,.6)}
+.card h1{margin:0;font-size:2.4rem;font-weight:900;background:linear-gradient(90deg,#fde047,#f97316);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{margin:4px 0 18px;font-size:.7rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#94a3b8}
+.card label{display:block;margin:12px 0 6px;text-align:start;font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#cbd5e1}
+.card input{width:100%;padding:12px;border-radius:12px;border:1px solid #475569;background:#1e293b;color:#fff;font:700 1.1rem inherit;font-family:inherit;text-align:center;user-select:text;-webkit-user-select:text}
+.card input:focus{outline:none;border-color:#fde047}
+.avatars{display:flex;justify-content:center;gap:10px}
+.avatar-btn{font-size:1.6rem;padding:8px 10px;border-radius:12px;background:#1e293b;border:2px solid transparent;cursor:pointer;transition:transform .15s}
+.avatar-btn.sel{border-color:#fde047;transform:scale(1.12);box-shadow:0 0 14px rgba(253,224,71,.5)}
+.cta{width:100%;margin-top:22px;padding:14px;border:0;border-radius:14px;background:#fde047;color:#000;font:900 1rem inherit;font-family:inherit;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;box-shadow:0 0 20px rgba(253,224,71,.5)}
+.cta:active{transform:scale(.96)}
+.end{text-align:center;color:#cbd5e1}.ghost-emoji{font-size:4rem;animation:blink 1.4s infinite}
+.end h1{margin:8px 0;font-size:clamp(2.2rem,9vw,3.8rem);font-weight:900;color:var(--pk);text-shadow:0 0 16px rgba(255,0,127,.8);text-transform:uppercase}
+.end p{font-size:1.15rem;font-weight:700;margin:0 0 24px}.end b{font-size:2rem;color:#fde047;margin-inline-start:8px}
+.ghost-btn{padding:14px 40px;border-radius:999px;border:2px solid #00f2fe;background:transparent;color:#00f2fe;font:900 1rem inherit;font-family:inherit;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;box-shadow:0 0 15px rgba(0,242,254,.3)}
+.ghost-btn:hover,.ghost-btn:active{background:#00f2fe;color:#000}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

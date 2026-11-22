@@ -1,17 +1,5 @@
 function KeyboardInputManager() {
   this.events = {};
-
-  if (window.navigator.msPointerEnabled) {
-    //Internet Explorer 10 style
-    this.eventTouchstart    = "MSPointerDown";
-    this.eventTouchmove     = "MSPointerMove";
-    this.eventTouchend      = "MSPointerUp";
-  } else {
-    this.eventTouchstart    = "touchstart";
-    this.eventTouchmove     = "touchmove";
-    this.eventTouchend      = "touchend";
-  }
-
   this.listen();
 }
 
@@ -51,80 +39,80 @@ KeyboardInputManager.prototype.listen = function () {
 
   // Respond to direction keys
   document.addEventListener("keydown", function (event) {
+    // Never hijack typing in the name field (or any form control)
+    var t = event.target;
+    if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+
     var modifiers = event.altKey || event.ctrlKey || event.metaKey ||
                     event.shiftKey;
-    var mapped    = map[event.which];
+    var key       = event.which || event.keyCode;
+    var mapped    = map[key];
 
-    if (!modifiers) {
-      if (mapped !== undefined) {
-        event.preventDefault();
-        self.emit("move", mapped);
-      }
+    if (modifiers) return;
+
+    if (mapped !== undefined) {
+      event.preventDefault();
+      self.emit("move", mapped);
     }
 
-    // R key restarts the game
-    if (!modifiers && event.which === 82) {
-      self.restart.call(self, event);
-    }
+    if (key === 82) self.restart(event);                          // R restarts
+    if (key === 90 || key === 85) { event.preventDefault(); self.emit("undo"); } // Z / U undo
   });
 
-  // Respond to button presses
+  // Buttons (click covers mouse, touch, pen and keyboard-activated links)
   this.bindButtonPress(".retry-button", this.restart);
   this.bindButtonPress(".restart-button", this.restart);
   this.bindButtonPress(".keep-playing-button", this.keepPlaying);
+  this.bindButtonPress(".undo-button", this.undo);
 
-  // Respond to swipe events
-  var touchStartClientX, touchStartClientY;
+  // Swipe / drag on the board (touch, mouse and pen through Pointer Events)
   var gameContainer = document.getElementsByClassName("game-container")[0];
+  var startX = 0, startY = 0, tracking = false, activeId = null;
 
-  gameContainer.addEventListener(this.eventTouchstart, function (event) {
-    if ((!window.navigator.msPointerEnabled && event.touches.length > 1) ||
-        event.targetTouches.length > 1) {
-      return; // Ignore if touching with more than 1 finger
-    }
-
-    if (window.navigator.msPointerEnabled) {
-      touchStartClientX = event.pageX;
-      touchStartClientY = event.pageY;
-    } else {
-      touchStartClientX = event.touches[0].clientX;
-      touchStartClientY = event.touches[0].clientY;
-    }
-
-    event.preventDefault();
-  });
-
-  gameContainer.addEventListener(this.eventTouchmove, function (event) {
-    event.preventDefault();
-  });
-
-  gameContainer.addEventListener(this.eventTouchend, function (event) {
-    if ((!window.navigator.msPointerEnabled && event.touches.length > 0) ||
-        event.targetTouches.length > 0) {
-      return; // Ignore if still touching with one or more fingers
-    }
-
-    var touchEndClientX, touchEndClientY;
-
-    if (window.navigator.msPointerEnabled) {
-      touchEndClientX = event.pageX;
-      touchEndClientY = event.pageY;
-    } else {
-      touchEndClientX = event.changedTouches[0].clientX;
-      touchEndClientY = event.changedTouches[0].clientY;
-    }
-
-    var dx = touchEndClientX - touchStartClientX;
-    var absDx = Math.abs(dx);
-
-    var dy = touchEndClientY - touchStartClientY;
-    var absDy = Math.abs(dy);
-
-    if (Math.max(absDx, absDy) > 10) {
+  function finish(endX, endY) {
+    var dx = endX - startX, dy = endY - startY;
+    var absDx = Math.abs(dx), absDy = Math.abs(dy);
+    // threshold scales with board size so it feels right on every device
+    var threshold = Math.max(14, Math.min(40, gameContainer.clientWidth * 0.06));
+    if (Math.max(absDx, absDy) > threshold) {
       // (right : left) : (down : up)
       self.emit("move", absDx > absDy ? (dx > 0 ? 1 : 3) : (dy > 0 ? 2 : 0));
     }
-  });
+  }
+
+  if (window.PointerEvent) {
+    gameContainer.addEventListener("pointerdown", function (event) {
+      if (event.pointerType === "mouse" && event.button !== 0) return;
+      if (event.target.closest && event.target.closest(".game-message .btn")) return;
+      if (tracking) { tracking = false; activeId = null; return; } // second finger: ignore gesture
+      tracking = true;
+      activeId = event.pointerId;
+      startX = event.clientX;
+      startY = event.clientY;
+    });
+
+    window.addEventListener("pointerup", function (event) {
+      if (!tracking || event.pointerId !== activeId) return;
+      tracking = false; activeId = null;
+      finish(event.clientX, event.clientY);
+    });
+
+    window.addEventListener("pointercancel", function () {
+      tracking = false; activeId = null;
+    });
+  } else {
+    gameContainer.addEventListener("touchstart", function (event) {
+      if (event.touches.length > 1) return;
+      startX = event.touches[0].clientX;
+      startY = event.touches[0].clientY;
+      event.preventDefault();
+    }, { passive: false });
+    gameContainer.addEventListener("touchmove", function (event) { event.preventDefault(); }, { passive: false });
+    gameContainer.addEventListener("touchend", function (event) {
+      if (event.touches.length > 0) return;
+      finish(event.changedTouches[0].clientX, event.changedTouches[0].clientY);
+    });
+  }
 };
 
 KeyboardInputManager.prototype.restart = function (event) {
@@ -137,8 +125,18 @@ KeyboardInputManager.prototype.keepPlaying = function (event) {
   this.emit("keepPlaying");
 };
 
+KeyboardInputManager.prototype.undo = function (event) {
+  event.preventDefault();
+  this.emit("undo");
+};
+
 KeyboardInputManager.prototype.bindButtonPress = function (selector, fn) {
   var button = document.querySelector(selector);
-  button.addEventListener("click", fn.bind(this));
-  button.addEventListener(this.eventTouchend, fn.bind(this));
+  if (!button) return;
+  var handler = fn.bind(this);
+  button.addEventListener("click", handler);
+  // make role="button" links usable with the keyboard
+  button.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" || e.key === " ") handler(e);
+  });
 };

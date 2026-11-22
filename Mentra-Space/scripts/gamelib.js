@@ -163,6 +163,15 @@ var GameHandler =
    resizeHandler: function()
    {
       var me = GameHandler;
+      if (me.container)
+      {
+         // responsive mode: canvas pixel size == CSS size of its container (1:1 so mouse/touch aim is exact)
+         var r = me.canvas.getBoundingClientRect();
+         me.offsetX = r.left; me.offsetY = r.top;
+         var sz = Math.max(240, Math.floor(me.container.clientWidth));
+         if (me.width !== sz) me.width = me.height = me.canvas.width = me.canvas.height = sz;
+         return;
+      }
       var el = me.canvas, x = 0, y = 0; 
       do
       {
@@ -306,6 +315,7 @@ Game.worldToScreen = function worldToScreen(vector, world, radiusx, radiusy)
       
       document.onkeydown = function(event)
       {
+         if (event.target && event.target.tagName === 'INPUT') return;
          var keyCode = event.keyCode;
          if (me.sceneIndex !== -1)
          {
@@ -329,6 +339,7 @@ Game.worldToScreen = function worldToScreen(vector, world, radiusx, radiusy)
       
       document.onkeyup = function(event)
       {
+         if (event.target && event.target.tagName === 'INPUT') return;
          var keyCode = event.keyCode;
          if (me.sceneIndex !== -1)
          {

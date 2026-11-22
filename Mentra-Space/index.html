@@ -1,381 +1,247 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr" class="dark">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=0" />
-    <title>Mentra-Space | MentraSuite</title>
-    <link rel="icon" href="../icon.png">
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Space+Grotesk:wght@400;600;700&family=Poppins:wght@400;600;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
-    <link rel="icon" href="../icon.png">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-      tailwind.config = {
-        darkMode: 'class',
-        theme: {
-          extend: {
-            fontFamily: { sans: ['Space Grotesk', 'Poppins', 'Cairo', 'sans-serif'] },
-            colors: { 
-                brandBlue: '#00f2fe', 
-                brandPurple: '#4facfe',
-                spaceIndigo: '#6366f1',
-                neonPurple: '#a855f7'
-            },
-            boxShadow: {
-                neonSpace: '0 0 30px rgba(99, 102, 241, 0.4)',
-                glass: '0 8px 32px 0 rgba(0, 0, 0, 0.37)'
-            }
-          }
-        }
-      }
-    </script>
-
-    <script src="scripts/mathlib-min.js"></script>
-    <script src="scripts/k3d-min.js"></script>
-    <script src="scripts/gamelib.js"></script>
-    <script src="scripts/arena_main.js"></script>
-    <script src="scripts/arena_prerender.js"></script>
-    <script src="scripts/arena_3d.js"></script>
-    <script src="scripts/arena_player.js"></script>
-    <script src="scripts/arena_weapons.js"></script>
-    <script src="scripts/arena_enemies.js"></script>
-    <script src="scripts/arena_effects.js"></script>
-
-    <style>
-        /* إعدادات الأداء الأساسية */
-        html, body { 
-            overscroll-behavior: none; 
-            margin: 0; padding: 0; 
-            touch-action: none; 
-            -webkit-user-select: none;
-            user-select: none;
-            overflow-x: hidden;
-        }
-        body { 
-            transition: background-color 0.3s ease, color 0.3s ease;
-            background-image: radial-gradient(circle at 50% 50%, rgba(99, 102, 241, 0.05) 0%, transparent 80%);
-        }
-        html[lang="ar"] body { font-family: 'Cairo', sans-serif !important; }
-
-        /* تأثير الزجاج المخفف ليتناسب مع الموبايل بدون تعليق */
-        .glass-btn {
-            background: rgba(255, 255, 255, 0.8);
-            backdrop-filter: blur(4px); /* تخفيف البلور لتسريع الريندر */
-            -webkit-backdrop-filter: blur(4px);
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        .dark .glass-btn {
-            background: rgba(30, 41, 59, 0.8);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-        }
-        .glass-btn:active { transform: scale(0.95); }
-
-        /* حاوية اللعبة - عزل كامل لمنع اللاج */
-        .game-canvas-wrapper {
-            position: relative; 
-            width: 100%;
-            max-width: 600px;
-            aspect-ratio: 1 / 1; 
-            margin: 0 auto;
-            border-radius: 1.5rem;
-            overflow: hidden; 
-            box-shadow: 0 15px 40px rgba(0,0,0,0.5);
-            border: 2px solid rgba(99, 102, 241, 0.4);
-            background: #000;
-            
-            /* أسطر الذهب لسرعة الموبايل */
-            contain: strict; /* يمنع المتصفح من حساب باقي الصفحة */
-            transform: translateZ(0); /* تشغيل كارت الشاشة */
-            will-change: transform;
-        }
-        .dark .game-canvas-wrapper {
-            box-shadow: 0 0 30px rgba(99, 102, 241, 0.15);
-        }
-
-        #canvas {
-            position: absolute; 
-            top: 0;
-            left: 0;
-            width: 100% !important;
-            height: 100% !important;
-            margin: 0;
-            padding: 0;
-            display: block;
-            cursor: crosshair;
-            outline: none;
-            -webkit-tap-highlight-color: transparent;
-            image-rendering: pixelated; /* تسريع معالجة الصور الثلاثية الأبعاد */
-            transform: translateZ(0);
-        }
-
-        /* أزرار الحركة */
-        .mobile-btn {
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(4px);
-            border: 1px solid rgba(99, 102, 241, 0.5);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.2rem;
-            font-weight: bold;
-            color: #fff;
-            user-select: none;
-            touch-action: none;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
-            transition: transform 0.1s ease;
-        }
-        .dark .mobile-btn { background: rgba(0, 0, 0, 0.5); }
-        .mobile-btn:active {
-            background: linear-gradient(135deg, #6366f1, #a855f7);
-            transform: scale(0.85);
-            box-shadow: 0 0 20px rgba(168, 85, 247, 0.6);
-        }
-
-        #results-wrapper { display: none !important; }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#050814">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Mentra-Space | MentraSuite</title>
+<link rel="icon" href="../icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Space+Grotesk:wght@400;700&display=swap" rel="stylesheet">
+<script src="scripts/mathlib-min.js"></script>
+<script src="scripts/k3d-min.js"></script>
+<script src="scripts/gamelib.js"></script>
+<script src="scripts/arena_main.js"></script>
+<script src="scripts/arena_prerender.js"></script>
+<script src="scripts/arena_3d.js"></script>
+<script src="scripts/arena_player.js"></script>
+<script src="scripts/arena_weapons.js"></script>
+<script src="scripts/arena_enemies.js"></script>
+<script src="scripts/arena_effects.js"></script>
+<style>
+:root{--bg:#eef2ff;--fg:#0f172a;--mut:#64748b;--panel:rgba(255,255,255,.78);--line:rgba(15,23,42,.1);--btn:rgba(255,255,255,.85);--ac:#6366f1;--ac2:#a855f7;--cy:#22d3ee;--chrome:215px;
+--s:min(calc(100vw - 20px),calc(100vh - var(--chrome)),680px);--s:min(calc(100vw - 20px),calc(100dvh - var(--chrome)),680px)}
+:root.dark{--bg:#050814;--fg:#eef2ff;--mut:#94a3b8;--panel:rgba(15,23,42,.62);--line:rgba(255,255,255,.09);--btn:rgba(30,41,59,.7)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{overscroll-behavior:none;background:var(--bg)}
+body{margin:0;min-height:100vh;min-height:100dvh;color:var(--fg);font-family:'Space Grotesk','Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;user-select:none;-webkit-user-select:none;position:relative;overflow-x:hidden;
+padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+html[lang=ar] body{font-family:'Cairo',system-ui,sans-serif}
+/* animated nebula + stars */
+body::before,body::after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none}
+body::before{background:radial-gradient(ellipse at 15% 20%,rgba(99,102,241,.28),transparent 55%),radial-gradient(ellipse at 85% 75%,rgba(168,85,247,.24),transparent 55%),radial-gradient(ellipse at 60% 10%,rgba(34,211,238,.12),transparent 50%),var(--bg)}
+body::after{opacity:.75;background-image:radial-gradient(1.2px 1.2px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 90px 120px,#c7d2fe,transparent),radial-gradient(1.5px 1.5px at 160px 60px,#fff,transparent),radial-gradient(1px 1px at 210px 180px,#a5f3fc,transparent),radial-gradient(1.2px 1.2px at 60px 200px,#e9d5ff,transparent);background-size:240px 240px;animation:drift 90s linear infinite}
+:root:not(.dark) body::after{opacity:.25;filter:invert(1)}
+@keyframes drift{to{background-position:0 480px}}
+.hidden{display:none!important}.min0{min-width:0}
+.app{display:grid;gap:10px;justify-content:center;justify-items:center;padding:10px;grid-template-areas:"hd" "pf" "wr" "ct" "tip"}
+.hd{grid-area:hd}.prof{grid-area:pf}.wrap{grid-area:wr}.ct{grid-area:ct}.tip{grid-area:tip}
+.hd,.prof{width:var(--s);min-width:min(100%,310px)}
+.hd{display:flex;justify-content:space-between;align-items:center}.row{display:flex;gap:8px}
+.btn{font:700 .85rem inherit;font-family:inherit;color:var(--fg);background:var(--btn);border:1px solid var(--line);border-radius:14px;padding:9px 14px;min-height:42px;min-width:42px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:transform .15s,box-shadow .15s,border-color .15s}
+.btn:hover{border-color:var(--ac);box-shadow:0 0 16px rgba(99,102,241,.35)}.btn:active{transform:scale(.93)}
+.panel{background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 8px 32px rgba(0,0,0,.3)}
+.prof{display:flex;align-items:center;gap:12px;padding:8px 14px;border-radius:20px}
+#displayAvatar{font-size:1.6rem;padding:5px;border-radius:14px;background:var(--btn);border:1px solid var(--line);line-height:1;box-shadow:0 0 14px rgba(99,102,241,.35)}
+h2{margin:0}.prof h2{font-size:1rem;font-weight:900;text-transform:uppercase;background:linear-gradient(90deg,var(--ac),var(--ac2),var(--cy));-webkit-background-clip:text;background-clip:text;color:transparent;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+small{font-size:.62rem;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.08em}#bestScoreDisplay{color:var(--ac);font-size:.85rem;font-weight:900}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--cy);box-shadow:0 0 10px var(--cy);margin-inline-start:auto;flex:none;animation:ping 1.6s infinite}
+@keyframes ping{50%{opacity:.35;transform:scale(1.5)}}
+/* game frame: animated neon border, vignette, corner brackets */
+.wrap{position:relative;width:var(--s);height:var(--s);padding:3px;border-radius:26px;background:conic-gradient(from var(--a,0deg),#6366f1,#22d3ee,#a855f7,#6366f1);animation:spin 8s linear infinite;box-shadow:0 0 40px rgba(99,102,241,.35),0 0 90px rgba(168,85,247,.18)}
+@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes spin{to{--a:360deg}}
+#canvasContainer{position:relative;width:100%;height:100%;border-radius:23px;overflow:hidden;background:#02030a url(images/arena5_bg2.jpg) center/cover no-repeat;contain:layout paint}
+#canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair;outline:none;touch-action:none}
+#canvasContainer::after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 70px rgba(2,3,10,.75),inset 0 0 0 1px rgba(255,255,255,.06)}
+.ov{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(5,8,22,.78);backdrop-filter:blur(6px);color:#fff;text-align:center;border-radius:23px;cursor:pointer}
+.ov .big{font-size:3rem}.ov h3{margin:0;font-size:1.5rem;font-weight:900;letter-spacing:.08em;text-transform:uppercase}
+.cta{padding:13px 28px;border:0;border-radius:16px;background:linear-gradient(90deg,var(--ac),var(--ac2));color:#fff;font:900 .9rem inherit;font-family:inherit;text-transform:uppercase;letter-spacing:.05em;cursor:pointer;box-shadow:0 0 28px rgba(99,102,241,.45)}
+.cta:active{transform:scale(.95)}
+.ct{display:none;width:var(--s);align-items:center;justify-content:space-between;gap:12px;touch-action:none}
+#joy{position:relative;width:128px;height:128px;border-radius:50%;flex:none;background:radial-gradient(circle,rgba(99,102,241,.18),rgba(15,23,42,.55));border:2px solid rgba(99,102,241,.55);box-shadow:0 0 22px rgba(99,102,241,.3),inset 0 0 20px rgba(0,0,0,.4);touch-action:none}
+#joyKnob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#c7d2fe,#6366f1 55%,#4338ca);box-shadow:0 0 18px rgba(168,85,247,.7);pointer-events:none}
+.hint{flex:1;padding:12px;border-radius:18px;text-align:center;font-size:.72rem;font-weight:700;line-height:1.5;color:var(--ac2);border:1px solid rgba(168,85,247,.45);background:rgba(168,85,247,.1)}
+.tip{margin:0;padding:8px 16px;border-radius:14px;font-size:.7rem;font-weight:700;color:var(--mut);text-align:center;border:1px solid var(--line);background:var(--panel)}
+@media (hover:none) and (pointer:coarse){.ct{display:flex}.tip{display:none}:root{--chrome:400px}}
+@media (orientation:landscape) and (max-height:560px){
+.app{grid-template-columns:auto minmax(210px,270px);grid-template-areas:"wr hd" "wr pf" "wr ct" "wr tip";grid-template-rows:auto auto auto 1fr;align-items:start;align-content:center;gap:8px}
+:root{--chrome:20px;--s:min(calc(100dvh - 20px),calc(100vw - 310px),680px)}.hd,.prof{width:100%;min-width:0}.ct{width:100%}#joy{width:108px;height:108px}.hint{display:none}}
+.modal{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(2,3,12,.88);backdrop-filter:blur(12px);overflow:auto}
+.card{width:min(100%,380px);padding:28px 24px;border-radius:32px;text-align:center;background:var(--panel);border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.6),0 0 40px rgba(99,102,241,.2)}
+.logo{width:64px;height:64px;margin:0 auto 12px;border-radius:20px;background:linear-gradient(135deg,var(--ac),var(--ac2));display:grid;place-items:center;font-size:2rem;transform:rotate(12deg);box-shadow:0 0 28px rgba(99,102,241,.5)}
+.card h2{font-size:1.9rem;font-weight:900;margin-bottom:4px;background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.card p{margin:0 0 16px;font-size:.78rem;color:var(--mut)}
+.card label{display:block;margin:12px 0 6px;text-align:start;font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.card input{width:100%;padding:13px;border-radius:16px;border:1px solid var(--line);background:var(--btn);color:var(--fg);font:700 1.1rem inherit;font-family:inherit;text-align:center;user-select:text;-webkit-user-select:text}
+.card input:focus{outline:2px solid var(--ac)}
+.avs{display:flex;justify-content:center;flex-wrap:wrap;gap:8px}
+.avatar-btn{width:44px;height:44px;font-size:1.3rem;border-radius:14px;border:2px solid transparent;background:var(--btn);cursor:pointer;transition:transform .2s}
+.avatar-btn.sel{border-color:var(--ac);transform:scale(1.12);box-shadow:0 0 16px rgba(99,102,241,.55)}
+.card .cta{width:100%;margin-top:20px;padding:15px}
+#results-wrapper{display:none!important}
+@media (prefers-reduced-motion:reduce){body::after,.wrap,.dot{animation:none!important}}
+</style>
 </head>
-
-<body class="bg-slate-50 dark:bg-[#050814] text-slate-900 dark:text-slate-100 min-h-screen flex flex-col items-center p-2 sm:p-5 overflow-x-hidden select-none">
-
-    <!-- Navbar -->
-    <div class="w-full max-w-[600px] flex justify-between items-center mb-3 z-50">
-        <a href="../index.html" class="glass-btn px-4 py-2 rounded-xl shadow-sm font-bold text-xs sm:text-sm flex items-center gap-2">
-            <span>⬅</span> <span id="t-backBtn">Hub</span>
-        </a>
-        <div class="flex gap-2">
-            <button onclick="toggleLanguage()" id="langSwitcherBtn" class="glass-btn px-4 py-2 rounded-xl shadow-sm font-bold text-xs sm:text-sm">AR</button>
-            <button onclick="toggleTheme()" id="themeToggleBtn" class="glass-btn w-10 h-10 flex items-center justify-center rounded-xl shadow-sm text-lg">🌙</button>
-        </div>
+<body>
+<div class="app">
+  <header class="hd">
+    <a href="../index.html" class="btn"><span aria-hidden="true">⬅</span> <span id="t-backBtn">Hub</span></a>
+    <div class="row">
+      <button id="soundBtn" class="btn" aria-label="Sound">🔊</button>
+      <button id="pauseBtn" class="btn" aria-label="Pause">⏸</button>
+      <button id="langSwitcherBtn" class="btn">AR</button>
+      <button id="themeToggleBtn" class="btn" aria-label="Theme">🌙</button>
     </div>
+  </header>
 
-    <!-- Player Profile -->
-    <div id="userProfileBadge" class="hidden w-full max-w-[600px] justify-between items-center glass-btn p-3 rounded-2xl shadow-md mb-3 z-50">
-        <div class="flex items-center gap-3 w-full">
-            <span id="displayAvatar" class="text-2xl bg-white dark:bg-slate-800 p-2 rounded-xl shadow-inner border border-gray-200 dark:border-slate-700">👤</span>
-            <div class="flex-1">
-                <h2 id="displayName" class="font-black text-sm sm:text-lg uppercase bg-clip-text text-transparent bg-gradient-to-r from-spaceIndigo to-neonPurple truncate">Player</h2>
-                <p id="t-bestScoreLabel" class="text-[9px] sm:text-[10px] font-bold text-slate-500 uppercase tracking-widest mt-0.5">SPACE SCORE (XP): <span id="bestScoreDisplay" class="text-spaceIndigo text-sm font-black ml-1">0</span></p>
-            </div>
-            <div class="h-2 w-2 rounded-full bg-spaceIndigo animate-pulse"></div>
-        </div>
+  <section id="userProfileBadge" class="prof panel hidden">
+    <span id="displayAvatar">👤</span>
+    <div class="min0"><h2 id="displayName">Player</h2>
+      <small id="t-bestScoreLabel"><span id="t-bestTxt">SPACE SCORE (XP):</span> <span id="bestScoreDisplay">0</span></small></div>
+    <i class="dot"></i>
+  </section>
+
+  <div class="wrap">
+    <div id="canvasContainer" dir="ltr">
+      <canvas id="canvas" width="600" height="600"></canvas>
+      <div id="pauseOv" class="ov hidden"><span class="big">⏸</span><h3 id="pauseTitle">Paused</h3><button id="resumeBtn" class="cta">Resume ▶</button></div>
     </div>
+  </div>
 
-    <!-- Game Canvas -->
-    <div class="w-full px-2 sm:px-0 animate__animated animate__zoomIn z-40 relative flex justify-center">
-        <div class="game-canvas-wrapper" id="canvasContainer" dir="ltr">
-            <canvas id="canvas" width="600" height="600"></canvas>
-        </div>
-    </div>
+  <div class="ct" dir="ltr">
+    <div id="joy" aria-label="Move"><div id="joyKnob"></div></div>
+    <p class="hint" id="t-mobileShoot">👆 Drag the stick to fly<br>Touch the arena and drag to aim &amp; shoot!</p>
+  </div>
+  <p class="tip" id="t-instructions">🚀 WASD / arrows to move • Mouse to aim • ESC to pause • T sound</p>
+  <div id="results-wrapper"><div id="results"></div></div>
+</div>
 
-    <!-- Mobile Controls -->
-    <div class="w-full max-w-[600px] mt-4 flex justify-between items-center sm:hidden px-2 z-50">
-        <div class="flex flex-col items-center gap-1">
-            <div class="mobile-btn" ontouchstart="simKey(event, 87, true)" ontouchend="simKey(event, 87, false)">W</div>
-            <div class="flex gap-1">
-                <div class="mobile-btn" ontouchstart="simKey(event, 65, true)" ontouchend="simKey(event, 65, false)">A</div>
-                <div class="mobile-btn" ontouchstart="simKey(event, 83, true)" ontouchend="simKey(event, 83, false)">S</div>
-                <div class="mobile-btn" ontouchstart="simKey(event, 68, true)" ontouchend="simKey(event, 68, false)">D</div>
-            </div>
-        </div>
-        
-        <div class="text-right flex flex-col items-end">
-            <div class="glass-btn p-3 rounded-xl border border-neonPurple bg-purple-500/10">
-                <p id="t-mobileShoot" class="text-[11px] font-bold text-neonPurple text-center leading-snug">👆 Touch game area<br>and drag to shoot!</p>
-            </div>
-        </div>
-    </div>
+<div id="onboardingModal" class="modal hidden">
+  <div class="card">
+    <div class="logo">🛸</div>
+    <h2 id="modalTitle">Mentra-Space</h2>
+    <p id="modalSub">Create profile to save scores</p>
+    <label id="modalNameText" for="playerNameInput">Player Name:</label>
+    <input type="text" id="playerNameInput" dir="auto" maxlength="16" autocomplete="off">
+    <label id="modalAvatarText">Choose Avatar:</label>
+    <div class="avs" id="avatarContainer"></div>
+    <button id="modalStartBtn" class="cta">ENTER ARENA 🚀</button>
+  </div>
+</div>
 
-    <!-- Desktop Instructions -->
-    <div class="w-full max-w-[600px] mt-4 glass-btn p-3 rounded-xl text-center text-xs text-slate-500 dark:text-slate-400 font-bold hidden sm:block">
-        <p id="t-instructions">🚀 Use WASD to move • Mouse to aim/shoot • ESC to Pause</p>
-    </div>
+<script>
+(() => {
+const $ = id => document.getElementById(id), root = document.documentElement;
+const ls = { get: (k, d) => { try { return localStorage.getItem(k) ?? d; } catch (e) { return d; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
+GameHandler.container = $('canvasContainer'); // responsive canvas (see gamelib.js resizeHandler)
 
-    <div id="results-wrapper"><div id="results"></div></div>
+/* ---------- Theme & language ---------- */
+const TXT = {
+  en: { dir: 'ltr', langBtn: 'عربي', back: 'Hub', modalTitle: 'Mentra-Space', modalSub: 'Create profile to save scores', name: 'Player Name:', avatar: 'Choose Avatar:', start: 'ENTER ARENA 🚀', best: 'SPACE SCORE (XP):',
+    ins: '🚀 WASD / arrows to move • Mouse to aim • ESC to pause • T sound', shoot: '👆 Drag the stick to fly<br>Touch the arena and drag to aim &amp; shoot!', paused: 'Paused', resume: 'Resume ▶', err: 'Please enter your name!' },
+  ar: { dir: 'rtl', langBtn: 'EN', back: 'الرئيسية', modalTitle: 'مينترا - الفضاء', modalSub: 'أنشئ حساب لحفظ نتيجتك', name: 'اسم اللاعب:', avatar: 'اختر الأفاتار:', start: 'دخول الساحة 🚀', best: 'نقاط الفضاء (XP):',
+    ins: '🚀 WASD / الأسهم للحركة • الفأرة للتصويب • ESC للإيقاف • T للصوت', shoot: '👆 حرّك العصا للطيران<br>المس الساحة واسحب للتصويب والإطلاق!', paused: 'إيقاف مؤقت', resume: 'متابعة ▶', err: 'الرجاء إدخال اسمك!' }
+};
+let theme = ls.get('MentraSuite_Theme', 'dark'), lang = ls.get('MentraSuite_Lang', 'en');
+const tr = k => TXT[lang][k];
+function applyTheme() { root.classList.toggle('dark', theme === 'dark'); $('themeToggleBtn').textContent = theme === 'dark' ? '☀️' : '🌙'; const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = theme === 'dark' ? '#050814' : '#eef2ff'; }
+function applyLanguage() {
+  const t = TXT[lang]; root.lang = lang; root.dir = t.dir;
+  const map = { langSwitcherBtn: 'langBtn', 't-backBtn': 'back', modalTitle: 'modalTitle', modalSub: 'modalSub', modalNameText: 'name', modalAvatarText: 'avatar', modalStartBtn: 'start', 't-bestTxt': 'best', 't-instructions': 'ins', pauseTitle: 'paused', resumeBtn: 'resume' };
+  for (const id in map) $(id).textContent = t[map[id]];
+  $('t-mobileShoot').innerHTML = t.shoot;
+}
+function toggleTheme() { theme = theme === 'dark' ? 'light' : 'dark'; ls.set('MentraSuite_Theme', theme); applyTheme(); }
+function toggleLanguage() { lang = lang === 'en' ? 'ar' : 'en'; ls.set('MentraSuite_Lang', lang); applyLanguage(); }
+$('themeToggleBtn').onclick = toggleTheme; $('langSwitcherBtn').onclick = toggleLanguage;
 
-    <!-- Onboarding Modal -->
-    <div id="onboardingModal" class="fixed inset-0 bg-slate-950/90 backdrop-blur-sm z-[100] flex items-center justify-center hidden px-4">
-        <div class="bg-white/95 dark:bg-slate-900 border border-white/20 dark:border-slate-800 p-6 sm:p-8 rounded-3xl shadow-2xl w-full max-w-sm text-center">
-            <div class="w-16 h-16 bg-gradient-to-tr from-spaceIndigo to-neonPurple text-white rounded-2xl flex items-center justify-center text-3xl mx-auto mb-4 shadow-neonSpace transform rotate-12">🛸</div>
-            <h2 id="modalTitle" class="text-2xl sm:text-3xl font-black mb-1 bg-gradient-to-r from-spaceIndigo to-neonPurple bg-clip-text text-transparent">Mentra-Space</h2>
-            <p id="modalSub" class="text-slate-500 mb-5 text-xs font-medium">Create profile to save scores</p>
-            
-            <div class="mb-4 text-left rtl:text-right">
-                <label class="block text-xs font-bold mb-2 uppercase text-slate-500" id="modalNameText">Player Name:</label>
-                <input type="text" id="playerNameInput" dir="ltr" class="w-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white px-4 py-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-spaceIndigo text-center font-bold text-lg">
-            </div>
-            
-            <div class="mb-6 text-left rtl:text-right">
-                <label id="modalAvatarText" class="block text-xs font-bold mb-2 uppercase text-slate-500">Choose Avatar:</label>
-                <div class="flex justify-center gap-2 flex-wrap" id="avatarContainer"></div>
-            </div>
+/* ---------- Profile & score storage ---------- */
+let db = null, dbBestScore = 0; const STORE = 'UserData';
+const hasStore = () => db && db.objectStoreNames.contains(STORE);
+const openDB = () => new Promise(res => {
+  try {
+    const r = indexedDB.open('MentraSuite_DB', 2);
+    r.onupgradeneeded = e => { const d = e.target.result; if (!d.objectStoreNames.contains(STORE)) d.createObjectStore(STORE, { keyPath: 'id' }); };
+    r.onsuccess = () => { db = r.result; res(); }; r.onerror = r.onblocked = () => res();
+  } catch (e) { res(); }
+});
+const dbGet = k => new Promise(res => {
+  const fb = () => { try { res(JSON.parse(ls.get('MentraSpace_' + k, 'null'))); } catch (e) { res(null); } };
+  if (!hasStore()) return fb();
+  try { const q = db.transaction(STORE).objectStore(STORE).get(k); q.onsuccess = () => (q.result ? res(q.result) : fb()); q.onerror = fb; } catch (e) { fb(); }
+});
+const dbPut = o => { ls.set('MentraSpace_' + o.id, JSON.stringify(o)); if (hasStore()) try { db.transaction(STORE, 'readwrite').objectStore(STORE).put(o); } catch (e) {} };
+function saveScoreToDB(score) {
+  if (!(score > dbBestScore)) return; dbBestScore = score; $('bestScoreDisplay').textContent = score; dbPut({ id: 'space_best_score', value: score });
+}
+// Called by the game engine (arena_main.js) at every Game Over
+window.onGameOverScore = s => { s = parseInt(s) || 0; $('results').textContent = 'High Score: ' + s; saveScoreToDB(s); };
+function syncGameHighScore() { // make the in-game "HI" follow the stored best score
+  const g = GameHandler.game; if (!g) return setTimeout(syncGameHighScore, 300);
+  if (dbBestScore > (parseInt(g.highscore) || 0)) { g.highscore = dbBestScore; ls.set(SCOREDBKEY, dbBestScore); }
+}
+function showProfile(name, avatar) { $('displayName').textContent = name; $('displayAvatar').textContent = avatar; $('userProfileBadge').classList.remove('hidden'); }
+const AVATARS = ['😎', '🤖', '👻', '👽', '🐱‍👤', '🦁', '🦊', '🐼']; let selectedAvatar = '👽';
+AVATARS.forEach(e => {
+  const b = document.createElement('button'); b.className = 'avatar-btn' + (e === selectedAvatar ? ' sel' : ''); b.textContent = e;
+  b.onclick = () => { document.querySelectorAll('.avatar-btn').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); selectedAvatar = e; };
+  $('avatarContainer').appendChild(b);
+});
+function saveProfileData() {
+  const name = $('playerNameInput').value.trim();
+  if (!name) { $('playerNameInput').focus(); return alert(tr('err')); }
+  dbPut({ id: 'profile', name, avatar: selectedAvatar }); $('onboardingModal').classList.add('hidden'); showProfile(name, selectedAvatar);
+}
+$('modalStartBtn').onclick = saveProfileData;
+$('playerNameInput').onkeydown = e => { if (e.key === 'Enter') saveProfileData(); };
 
-            <button onclick="saveProfileData()" id="modalStartBtn" class="w-full bg-gradient-to-r from-spaceIndigo to-neonPurple text-white font-black py-3 rounded-xl shadow-neonSpace transform active:scale-95 transition-all uppercase text-sm">
-                ENTER ARENA 🚀
-            </button>
-        </div>
-    </div>
+/* ---------- Pause / sound / audio unlock ---------- */
+const pauseOv = $('pauseOv');
+const togglePause = () => { if (!$('onboardingModal').classList.contains('hidden')) return; GameHandler.pause(); };
+const setSoundIcon = () => { $('soundBtn').textContent = GameHandler.soundEnabled ? '🔊' : '🔇'; };
+$('pauseBtn').onclick = togglePause; $('resumeBtn').onclick = pauseOv.onclick = () => { if (GameHandler.paused) GameHandler.pause(); };
+$('soundBtn').onclick = () => { GameHandler.soundEnabled = !GameHandler.soundEnabled; setSoundIcon(); };
+const unlock = () => { const c = GameHandler.audioContext; if (c && c.state === 'suspended') c.resume(); };
+['pointerdown', 'keydown', 'touchstart'].forEach(n => document.addEventListener(n, unlock, { passive: true }));
+document.addEventListener('visibilitychange', () => { if (document.hidden && !GameHandler.paused) GameHandler.pause(); });
+(function watch() { requestAnimationFrame(watch); const p = !!GameHandler.paused; if (pauseOv.classList.contains('hidden') === p) { pauseOv.classList.toggle('hidden', !p); $('pauseBtn').textContent = p ? '▶' : '⏸'; } setSoundIcon(); })();
 
-    <script>
-        /* =========================================================
-           1. Theme & Localization
-           ========================================================= */
-        const htmlEl = document.documentElement;
-        let currentTheme = localStorage.getItem('MentraSuite_Theme') || 'dark';
-        function applyTheme(theme) {
-            if (theme === 'dark') { htmlEl.classList.add('dark'); document.getElementById('themeToggleBtn').innerText = '☀️'; } 
-            else { htmlEl.classList.remove('dark'); document.getElementById('themeToggleBtn').innerText = '🌙'; }
-        }
-        function toggleTheme() { currentTheme = currentTheme === 'dark' ? 'light' : 'dark'; localStorage.setItem('MentraSuite_Theme', currentTheme); applyTheme(currentTheme); }
-        applyTheme(currentTheme);
+/* ---------- Touch: virtual joystick (WASD) + drag-to-aim on the arena ---------- */
+const send = (code, down) => { const h = down ? document.onkeydown : document.onkeyup; if (h) h({ keyCode: code, target: document.body, preventDefault() {}, stopPropagation() {} }); };
+const held = { 87: 0, 65: 0, 83: 0, 68: 0 };
+function setKeys(want) { for (const k in held) { const w = want[k] ? 1 : 0; if (held[k] !== w) { held[k] = w; send(+k, w); } } }
+const joy = $('joy'), knob = $('joyKnob'); let jid = null;
+function joyMove(e) {
+  const r = joy.getBoundingClientRect(), R = r.width / 2; let dx = e.clientX - r.left - R, dy = e.clientY - r.top - R;
+  const d = Math.hypot(dx, dy), m = Math.min(d, R * .62); if (d > 0) { dx = dx / d * m; dy = dy / d * m; }
+  knob.style.transform = `translate(${dx}px,${dy}px)`; const t = R * .22;
+  setKeys({ 87: dy < -t, 83: dy > t, 65: dx < -t, 68: dx > t });
+}
+joy.addEventListener('pointerdown', e => { e.preventDefault(); jid = e.pointerId; joy.setPointerCapture(jid); joyMove(e); });
+joy.addEventListener('pointermove', e => { if (e.pointerId === jid) joyMove(e); });
+['pointerup', 'pointercancel'].forEach(n => joy.addEventListener(n, e => { if (e.pointerId !== jid) return; jid = null; knob.style.transform = ''; setKeys({}); }));
+const cvs = $('canvas'); let aim = null, ticking = false, lastPt = null;
+const mouse = (type, p) => cvs.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, view: window, clientX: p.clientX, clientY: p.clientY, button: 0, buttons: type === 'mouseup' ? 0 : 1 }));
+cvs.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') return; e.preventDefault(); aim = e.pointerId; mouse('mousemove', e); mouse('mousedown', e); });
+cvs.addEventListener('pointermove', e => {
+  if (e.pointerType === 'mouse' || e.pointerId !== aim) return; lastPt = e;
+  if (!ticking) { ticking = true; requestAnimationFrame(() => { ticking = false; if (lastPt) mouse('mousemove', lastPt); }); }
+});
+['pointerup', 'pointercancel'].forEach(n => cvs.addEventListener(n, e => { if (e.pointerType === 'mouse' || e.pointerId !== aim) return; aim = null; mouse('mouseup', e); }));
+cvs.addEventListener('contextmenu', e => e.preventDefault());
+Object.assign(window, { toggleLanguage, toggleTheme, saveProfileData });
 
-        const translations = {
-            en: { dir: "ltr", switchBtn: "عربي", backBtn: "Hub", modalTitle: "Mentra-Space", modalSub: "Create profile to save scores", modalNameText: "Player Name:", modalAvatarText: "Choose Avatar:", modalStart: "ENTER ARENA 🚀", bestScoreLabel: "SPACE SCORE (XP): ", instructions: "🚀 Use WASD to move • Mouse to aim/shoot • ESC to Pause", mobileShoot: "👆 Touch game area<br>and drag to shoot!" },
-            ar: { dir: "rtl", switchBtn: "EN", backBtn: "الرئيسية", modalTitle: "مينترا - الفضاء", modalSub: "أنشئ حساب لحفظ نتيجتك", modalNameText: "اسم اللاعب:", modalAvatarText: "اختر الأفاتار:", modalStart: "دخول الساحة 🚀", bestScoreLabel: "نقاط الفضاء (XP): ", instructions: "🚀 استخدم الأسهم/WASD للحركة • الفأرة للتصويب • ESC للإيقاف", mobileShoot: "👆 المس مساحة اللعب<br>واسحب للتصويب!" }
-        };
-        let currentLang = localStorage.getItem("MentraSuite_Lang") || "en";
-        function applyLanguage(lang) {
-            const t = translations[lang]; htmlEl.lang = lang; htmlEl.dir = t.dir;
-            document.getElementById("langSwitcherBtn").innerText = t.switchBtn; document.getElementById("t-backBtn").innerText = t.backBtn;
-            document.getElementById("modalTitle").innerText = t.modalTitle; document.getElementById("modalSub").innerText = t.modalSub;
-            document.getElementById("modalNameText").innerText = t.modalNameText; document.getElementById("modalAvatarText").innerText = t.modalAvatarText;
-            document.getElementById("modalStartBtn").innerText = t.modalStart; document.getElementById("t-instructions").innerText = t.instructions;
-            document.getElementById("t-mobileShoot").innerHTML = t.mobileShoot;
-            document.getElementById("t-bestScoreLabel").innerHTML = `${t.bestScoreLabel} <span id="bestScoreDisplay" class="text-spaceIndigo font-black text-sm">${dbBestScore}</span>`;
-        }
-        function toggleLanguage() { currentLang = currentLang === "en" ? "ar" : "en"; localStorage.setItem("MentraSuite_Lang", currentLang); applyLanguage(currentLang); }
-
-        /* =========================================================
-           2. Avatars & Database
-           ========================================================= */
-        const avatars = ['😎', '🤖', '👻', '👽', '🐱‍👤', '🦁', '🦊', '🐼']; let selectedAvatar = '👽'; const avatarContainer = document.getElementById('avatarContainer');
-        avatars.forEach(emoji => {
-            const btn = document.createElement('button');
-            btn.className = `w-10 h-10 text-lg bg-slate-100 dark:bg-slate-800 border-2 border-transparent rounded-xl flex items-center justify-center transition-all ${emoji === selectedAvatar ? 'border-spaceIndigo bg-indigo-50 dark:bg-indigo-900 scale-110 shadow-md' : 'hover:scale-105'}`;
-            btn.innerText = emoji;
-            btn.onclick = () => { document.querySelectorAll('#avatarContainer button').forEach(b => b.classList.remove('border-spaceIndigo', 'bg-indigo-50', 'dark:bg-indigo-900', 'scale-110', 'shadow-md')); btn.classList.add('border-spaceIndigo', 'bg-indigo-50', 'dark:bg-indigo-900', 'scale-110', 'shadow-md'); selectedAvatar = emoji; };
-            avatarContainer.appendChild(btn);
-        });
-
-        const dbName = "MentraSuite_DB"; const storeName = "UserData"; let db; let dbBestScore = 0;
-        const request = indexedDB.open(dbName, 2);
-        request.onupgradeneeded = (e) => { db = e.target.result; if (!db.objectStoreNames.contains(storeName)) db.createObjectStore(storeName, { keyPath: "id" }); };
-        request.onsuccess = (e) => { db = e.target.result; checkUserProfile(); applyLanguage(currentLang); };
-
-        function checkUserProfile() {
-            db.transaction([storeName]).objectStore(storeName).get("profile").onsuccess = (e) => {
-                if (e.target.result && e.target.result.name) { showProfile(e.target.result.name, e.target.result.avatar); loadBestScore(); } 
-                else { document.getElementById('onboardingModal').classList.remove('hidden'); }
-            };
-        }
-        function saveProfileData() {
-            const name = document.getElementById('playerNameInput').value.trim(); if(!name) return;
-            db.transaction([storeName], "readwrite").objectStore(storeName).put({ id: "profile", name, avatar: selectedAvatar });
-            document.getElementById('onboardingModal').classList.add('hidden'); showProfile(name, selectedAvatar); loadBestScore();
-        }
-        function showProfile(name, avatar) { document.getElementById('displayName').innerText = name; document.getElementById('displayAvatar').innerText = avatar; document.getElementById('userProfileBadge').classList.remove('hidden'); document.getElementById('userProfileBadge').classList.add('flex'); }
-
-        function loadBestScore() {
-            db.transaction([storeName]).objectStore(storeName).get("space_best_score").onsuccess = (e) => {
-                if (e.target.result) { dbBestScore = parseInt(e.target.result.value) || 0; document.getElementById('bestScoreDisplay').innerText = dbBestScore; }
-            };
-        }
-        function saveScoreToDB(score) {
-            if (!db || score <= dbBestScore) return; dbBestScore = score; document.getElementById('bestScoreDisplay').innerText = dbBestScore;
-            db.transaction([storeName], "readwrite").objectStore(storeName).put({ id: "space_best_score", value: score });
-        }
-
-        setInterval(() => {
-            try {
-                const res = document.getElementById('results');
-                if (res && res.innerText) {
-                    const matches = res.innerText.match(/\d+/g);
-                    if (matches) {
-                        const score = Math.max(...matches.map(Number));
-                        if (score > dbBestScore) saveScoreToDB(score);
-                    }
-                }
-            } catch(e) { }
-        }, 1000);
-
-        /* =========================================================
-           3. المحرك المحسن للموبايل (Touch Throttling & Fast Events)
-           ========================================================= */
-
-        function simKey(e, keyCode, isDown) {
-            if (e) {
-                e.preventDefault();
-                e.stopPropagation();
-            }
-            const eventType = isDown ? 'keydown' : 'keyup';
-            document.dispatchEvent(new KeyboardEvent(eventType, { bubbles: true, cancelable: true, keyCode: keyCode, which: keyCode }));
-        }
-
-        const canvas = document.getElementById('canvas');
-        
-        function dispatchScaledMouseEvent(touch, eventName) {
-            const rect = canvas.getBoundingClientRect();
-            const scaleX = canvas.width / rect.width;
-            const scaleY = canvas.height / rect.height;
-
-            const xInsideCanvas = touch.clientX - rect.left;
-            const yInsideCanvas = touch.clientY - rect.top;
-
-            const mappedX = xInsideCanvas * scaleX;
-            const mappedY = yInsideCanvas * scaleY;
-
-            const fakeClientX = mappedX + rect.left;
-            const fakeClientY = mappedY + rect.top;
-
-            const mouseEvent = new MouseEvent(eventName, {
-                bubbles: true,
-                cancelable: true,
-                view: window,
-                clientX: fakeClientX,
-                clientY: fakeClientY,
-                button: 0,
-                buttons: eventName === 'mouseup' ? 0 : 1
-            });
-
-            canvas.dispatchEvent(mouseEvent);
-        }
-
-        /* 
-           السر هنا: Throttling (الخانق).
-           لن يتم إرسال أحداث الماوس مع كل بكسل يتحرك فيه الإصبع (وهذا ما كان يسبب اللاج).
-           بل سيتم إرسالها فقط مع كل تحديث لشاشة المتصفح (requestAnimationFrame).
-        */
-        let isTicking = false;
-
-        canvas.addEventListener('touchstart', function(e) {
-            e.preventDefault(); 
-            dispatchScaledMouseEvent(e.changedTouches[0], 'mousedown');
-        }, { passive: false });
-
-        canvas.addEventListener('touchmove', function(e) {
-            e.preventDefault();
-            if (!isTicking) {
-                window.requestAnimationFrame(() => {
-                    dispatchScaledMouseEvent(e.changedTouches[0], 'mousemove');
-                    isTicking = false;
-                });
-                isTicking = true;
-            }
-        }, { passive: false });
-
-        canvas.addEventListener('touchend', function(e) {
-            e.preventDefault();
-            dispatchScaledMouseEvent(e.changedTouches[0], 'mouseup');
-        }, { passive: false });
-
-        canvas.addEventListener('touchcancel', function(e) {
-            e.preventDefault();
-            dispatchScaledMouseEvent(e.changedTouches[0], 'mouseup');
-        }, { passive: false });
-
-    </script>
+/* ---------- Boot ---------- */
+applyTheme(); applyLanguage(); setSoundIcon();
+openDB().then(async () => {
+  const p = await dbGet('profile'), s = await dbGet('space_best_score');
+  dbBestScore = s ? parseInt(s.value) || 0 : 0; $('bestScoreDisplay').textContent = dbBestScore; syncGameHighScore();
+  if (p && p.name) showProfile(p.name, p.avatar); else $('onboardingModal').classList.remove('hidden');
+});
+})();
+</script>
 </body>
 </html>

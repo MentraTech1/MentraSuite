@@ -494,6 +494,7 @@ Arena.ShadowSize = isFireFox ? 4 : 8;
       {
          if (interval.framecounter++ === 0)
          {
+            if (window.onGameOverScore) window.onGameOverScore(this.game.lastscore);
             if (this.game.lastscore === this.game.highscore)
             {
                // save new high score to HTML5 local storage
@@ -502,19 +503,6 @@ Arena.ShadowSize = isFireFox ? 4 : 8;
                   localStorage.setItem(SCOREDBKEY, this.game.lastscore);
                }
                
-               try
-               {
-                  if ($)
-                  {
-                     var score = this.game.lastscore;
-                     // write results to browser
-                     $("#results").html("<p>High Score: " + score + "</p>");
-                     // tweet this result link
-                     var tweet = "http://twitter.com/home/?status=I%20scored:%20" + score + "%20-%20in%20the%20Arena5%20game!%20Try%20your%20skillz...%20http://bit.ly/arena5game%20(by%20@kevinroast)%20%23JavaScript%20%23html5";
-                     $("#tweetlink").attr('href', tweet);
-                     $("#results-wrapper").fadeIn();
-                  }
-               }catch (e){}
             }
          }
          if (interval.framecounter < 200)

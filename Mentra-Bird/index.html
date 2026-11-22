@@ -1,330 +1,255 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr" class="dark">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Mentra-Bird | MentraSuite</title>
-    <link rel="icon" href="../icon.png">
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Poppins:wght@400;600;800;900&display=swap" rel="stylesheet">
-    
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-      tailwind.config = {
-        darkMode: 'class',
-        theme: {
-          extend: {
-            fontFamily: { sans: ['Poppins', 'Cairo', 'sans-serif'] },
-            colors: { brandBlue: '#00f2fe', brandPurple: '#4facfe' }
-          }
-        }
-      }
-    </script>
-
-    <!-- Original CSS & Meta -->
-    <link rel="stylesheet" type="text/css" media="screen" href="index.css">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black">
-
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b1636">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>Mentra-Bird | MentraSuite</title>
+<link rel="icon" href="../icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Poppins:wght@400;600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="index.css">
 <style>
- <style>
-    /* قفل المتصفح تماماً مع السماح للجافا سكريبت بالتقاط حركات اليد برمجياً */
-    html, body { 
-        overscroll-behavior: none !important; 
-        touch-action: none !important; 
-        overflow: hidden !important; 
-    }
-    body { transition: background-color 0.3s ease, color 0.3s ease; }
-    html[lang="ar"] body { font-family: 'Cairo', sans-serif !important; }
-
-    /* الحاوية الطولية المثالية للعبة */
-    .game-wrapper {
-        position: relative;
-        width: 100% !important;
-        max-width: 400px;
-        height: 400px !important;
-        background-color: #71c5cf;
-        overflow: hidden;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 1.5rem;
-    }
-
-    #screen {
-        width: 100% !important;
-        height: 100% !important;
-        display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-    }
-
-    #screen canvas {
-        width: 100% !important;
-        height: 100% !important;
-        object-fit: contain !important;
-        image-rendering: pixelated;
-        image-rendering: crisp-edges;
-    }
-
-    input[type="text"] { font-size: 16px !important; }
-    .glass-btn { background: rgba(255, 255, 255, 0.5); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.2); }
-    .dark .glass-btn { background: rgba(0, 0, 0, 0.4); border-color: rgba(255, 255, 255, 0.1); }
+:root{--fg:#0f172a;--mut:#3b5a73;--panel:rgba(255,255,255,.72);--line:rgba(15,23,42,.12);--btn:rgba(255,255,255,.8);--ac:#f59e0b;--ac2:#14b8a6;--chrome:240px;
+--sky1:#4ec0ff;--sky2:#d9f4ff;--w:min(calc(100vw - 20px),calc((100vh - var(--chrome))*1.5),900px);--w:min(calc(100vw - 20px),calc((100dvh - var(--chrome))*1.5),900px)}
+:root.dark{--fg:#eef2ff;--mut:#9fb3d1;--panel:rgba(12,20,50,.6);--line:rgba(255,255,255,.1);--btn:rgba(25,36,78,.65);--sky1:#0b1636;--sky2:#27407f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{overscroll-behavior:none;background:var(--sky1)}
+body{margin:0;min-height:100vh;min-height:100dvh;color:var(--fg);font-family:'Poppins','Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation;position:relative;overflow-x:hidden;
+background:linear-gradient(180deg,var(--sky1),var(--sky2));background-attachment:fixed;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+html[lang=ar] body{font-family:'Cairo',system-ui,sans-serif}
+/* scenery: drifting clouds, night stars + moon, grass strip */
+.scenery{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.cloud{position:absolute;left:-220px;width:120px;height:34px;border-radius:40px;background:#fff;opacity:.85;filter:drop-shadow(0 6px 10px rgba(0,60,120,.18));animation:fly linear infinite}
+.cloud::before,.cloud::after{content:'';position:absolute;background:#fff;border-radius:50%}
+.cloud::before{width:54px;height:54px;left:18px;top:-26px}.cloud::after{width:40px;height:40px;left:58px;top:-16px}
+.cloud:nth-child(1){top:12%;animation-duration:70s;transform:scale(1.1)}.cloud:nth-child(2){top:26%;animation-duration:95s;animation-delay:-40s;transform:scale(.8);opacity:.7}.cloud:nth-child(3){top:44%;animation-duration:120s;animation-delay:-80s;transform:scale(1.4);opacity:.55}.cloud:nth-child(4){top:7%;animation-duration:140s;animation-delay:-20s;transform:scale(.6);opacity:.6}
+@keyframes fly{to{left:110vw}}
+.dark .cloud{background:#8ea2d6;opacity:.22;filter:none}.dark .cloud::before,.dark .cloud::after{background:#8ea2d6}
+.stars{position:absolute;inset:0;opacity:0;transition:opacity .6s;background-image:radial-gradient(1.4px 1.4px at 30px 40px,#fff,transparent),radial-gradient(1px 1px at 120px 90px,#cfe0ff,transparent),radial-gradient(1.6px 1.6px at 210px 30px,#fff,transparent),radial-gradient(1px 1px at 270px 150px,#ffe9c7,transparent),radial-gradient(1.2px 1.2px at 70px 190px,#fff,transparent);background-size:300px 220px}
+.dark .stars{opacity:.9}
+.moon{position:absolute;right:9%;top:7%;width:54px;height:54px;border-radius:50%;background:#fff6d8;box-shadow:0 0 40px 12px rgba(255,240,190,.4),inset -10px -6px 0 0 #e6d9a8;opacity:0;transition:opacity .6s}.dark .moon{opacity:1}
+.sunny{position:absolute;right:9%;top:6%;width:62px;height:62px;border-radius:50%;background:#ffe066;box-shadow:0 0 50px 18px rgba(255,224,102,.65);transition:opacity .6s}.dark .sunny{opacity:0}
+.grass{position:absolute;left:0;right:0;bottom:0;height:46px;background:repeating-linear-gradient(115deg,#6cbf3a 0 22px,#5ab02c 22px 44px);border-top:5px solid #3d8a1a;box-shadow:0 -8px 0 #8ee053 inset;animation:grassmove 2.2s linear infinite}
+.grass::after{content:'';position:absolute;left:0;right:0;bottom:0;height:18px;background:#d7b876}
+.dark .grass{filter:brightness(.45) saturate(.8)}
+@keyframes grassmove{to{background-position:44px 0}}
+.hidden{display:none!important}.min0{min-width:0}
+.app{position:relative;z-index:1;display:grid;gap:10px;justify-content:center;justify-items:center;padding:10px 10px 62px;grid-template-areas:"hd" "pf" "st" "ct" "tip"}
+.hd{grid-area:hd}.prof{grid-area:pf}.stage{grid-area:st}.ct{grid-area:ct}.tip{grid-area:tip}
+.hd,.prof,.ct,.tip{width:var(--w);min-width:min(100%,310px)}
+.hd{display:flex;justify-content:space-between;align-items:center}.row{display:flex;gap:8px}
+.btn{font:700 .85rem inherit;font-family:inherit;color:var(--fg);background:var(--btn);border:1px solid var(--line);border-radius:14px;padding:9px 14px;min-height:42px;min-width:42px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:transform .15s,box-shadow .15s,border-color .15s}
+.btn:hover{border-color:var(--ac);box-shadow:0 0 16px rgba(245,158,11,.4)}.btn:active{transform:scale(.93)}
+.panel{background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 8px 28px rgba(0,40,90,.25)}
+.prof{display:flex;align-items:center;gap:12px;padding:8px 14px;border-radius:20px}
+#displayAvatar{font-size:1.6rem;padding:5px;border-radius:50%;background:var(--btn);border:1px solid var(--line);line-height:1}
+h2{margin:0}.prof h2{font-size:1rem;font-weight:900;text-transform:uppercase;background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+small{font-size:.62rem;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.08em}#bestScoreDisplay{color:var(--ac);font-size:.9rem;font-weight:900}
+/* game frame: exact 3:2 like the 900x600 engine canvas */
+.stage{position:relative;width:var(--w);aspect-ratio:3/2;border-radius:26px;padding:4px;background:linear-gradient(135deg,#fbbf24,#14b8a6,#f97316);box-shadow:0 18px 50px rgba(0,30,70,.4),0 0 40px rgba(20,184,166,.25)}
+.game-wrapper{position:relative;width:100%;height:100%;border-radius:22px;overflow:hidden;background:#71c5cf}
+#screen{width:100%;height:100%;display:block;touch-action:none}
+#screen canvas{width:100%!important;height:100%!important;display:block;margin:0;image-rendering:pixelated;image-rendering:crisp-edges;cursor:pointer;outline:none}
+.ov{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(6,14,40,.72);backdrop-filter:blur(6px);color:#fff;text-align:center;border-radius:22px;cursor:pointer}
+.ov .big{font-size:3rem}.ov h3{margin:0;font-size:1.5rem;font-weight:900;letter-spacing:.08em;text-transform:uppercase}
+.cta{padding:13px 28px;border:0;border-radius:16px;background:linear-gradient(90deg,var(--ac),var(--ac2));color:#fff;font:900 .9rem inherit;font-family:inherit;text-transform:uppercase;letter-spacing:.05em;cursor:pointer;box-shadow:0 0 26px rgba(245,158,11,.45)}
+.cta:active{transform:scale(.95)}
+.ct{display:none}
+#flapBtn{width:100%;height:78px;border-radius:24px;border:0;color:#fff;font:900 1.15rem inherit;font-family:inherit;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;touch-action:none;background:linear-gradient(135deg,#f59e0b,#ef4444);box-shadow:0 10px 24px rgba(0,0,0,.3),inset 0 2px 0 rgba(255,255,255,.35)}
+#flapBtn span{display:block;font-size:1.7rem;line-height:1.1}#flapBtn:active,#flapBtn.on{transform:scale(.96);filter:brightness(1.15)}
+.tip{margin:0;padding:8px 16px;border-radius:14px;font-size:.7rem;font-weight:700;color:var(--mut);text-align:center;border:1px solid var(--line);background:var(--panel)}
+@media (hover:none) and (pointer:coarse){.ct{display:block}.tip{display:none}}
+@media (orientation:landscape) and (max-height:520px){
+.app{grid-template-columns:auto minmax(190px,250px);grid-template-areas:"st hd" "st pf" "st ct" "st tip";grid-template-rows:auto auto auto 1fr;align-items:start;align-content:center;gap:8px;padding-bottom:56px}
+:root{--chrome:70px;--w:min(calc(100dvh - 70px)*1.5,calc(100vw - 290px),900px)}.hd,.prof,.ct,.tip{width:100%;min-width:0}#flapBtn{height:62px}}
+.modal{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(2,8,28,.82);backdrop-filter:blur(12px);overflow:auto}
+.card{width:min(100%,380px);padding:28px 24px;border-radius:32px;text-align:center;background:var(--panel);border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 40px rgba(245,158,11,.2);color:var(--fg)}
+.logo{width:64px;height:64px;margin:0 auto 12px;border-radius:20px;background:linear-gradient(135deg,var(--ac),var(--ac2));display:grid;place-items:center;font-size:2rem;transform:rotate(-10deg);box-shadow:0 0 28px rgba(245,158,11,.5)}
+.card h2{font-size:1.9rem;font-weight:900;margin-bottom:4px;background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.card p{margin:0 0 16px;font-size:.78rem;color:var(--mut)}
+.card label{display:block;margin:12px 0 6px;text-align:start;font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.card input{width:100%;padding:13px;border-radius:16px;border:1px solid var(--line);background:var(--btn);color:var(--fg);font:700 16px inherit;font-family:inherit;text-align:center;user-select:text;-webkit-user-select:text}
+.card input:focus{outline:2px solid var(--ac)}
+.avs{display:flex;justify-content:center;flex-wrap:wrap;gap:8px}
+.avatar-btn{width:44px;height:44px;font-size:1.3rem;border-radius:14px;border:2px solid transparent;background:var(--btn);cursor:pointer;transition:transform .2s}
+.avatar-btn.sel{border-color:var(--ac);transform:scale(1.12);box-shadow:0 0 16px rgba(245,158,11,.55)}
+.card .cta{width:100%;margin-top:20px;padding:15px}
+@media (prefers-reduced-motion:reduce){.cloud,.grass{animation:none!important}}
 </style>
-    </style>
 </head>
-
-<body class="bg-gray-100 dark:bg-slate-900 text-gray-900 dark:text-gray-100 min-h-screen flex flex-col items-center p-2 sm:p-4">
-
-    <!-- ================= Navbar ================= -->
-    <div class="w-full max-w-[500px] flex justify-between items-center mb-4 z-50">
-        <a href="../index.html" class="glass-btn px-4 py-2 rounded-xl shadow-md hover:scale-105 transition-all font-bold text-sm flex items-center gap-2">
-            <span>⬅</span> <span id="t-backBtn">Hub</span>
-        </a>
-        <div class="flex gap-2">
-            <button onclick="toggleLanguage()" id="langSwitcherBtn" class="glass-btn px-4 py-2 rounded-xl shadow-md font-bold text-sm hover:scale-105 transition-transform">AR</button>
-            <button onclick="toggleTheme()" id="themeToggleBtn" class="glass-btn w-10 h-10 flex items-center justify-center rounded-xl shadow-md text-xl hover:scale-105 transition-transform">🌙</button>
-        </div>
+<body>
+<div class="scenery" aria-hidden="true">
+  <div class="stars"></div><div class="moon"></div><div class="sunny"></div>
+  <div class="cloud"></div><div class="cloud"></div><div class="cloud"></div><div class="cloud"></div>
+  <div class="grass"></div>
+</div>
+<div class="app">
+  <header class="hd">
+    <a href="../index.html" class="btn"><span aria-hidden="true">⬅</span> <span id="t-backBtn">Hub</span></a>
+    <div class="row">
+      <button id="muteBtn" class="btn" aria-label="Sound">🔊</button>
+      <button id="pauseBtn" class="btn" aria-label="Pause">⏸</button>
+      <button id="langSwitcherBtn" class="btn">AR</button>
+      <button id="themeToggleBtn" class="btn" aria-label="Theme">🌙</button>
     </div>
+  </header>
 
-    <!-- ================= Player Profile Badge ================= -->
-    <div id="userProfileBadge" class="hidden w-full max-w-[500px] flex justify-between items-center glass-btn p-3 sm:p-4 rounded-2xl shadow-lg mb-4">
-        <div class="flex items-center gap-3">
-            <span id="displayAvatar" class="text-3xl bg-white dark:bg-slate-800 p-2 rounded-full shadow-inner border border-gray-300 dark:border-gray-700">👤</span>
-            <div>
-                <h2 id="displayName" class="font-black text-lg uppercase bg-clip-text text-transparent bg-gradient-to-r from-brandPurple to-brandBlue">Player</h2>
-                <p id="t-bestScoreLabel" class="text-[10px] font-bold text-gray-500 uppercase tracking-widest">PIPES CLEARED (XP): <span id="bestScoreDisplay" class="text-brandBlue text-sm">0</span></p>
-            </div>
-        </div>
+  <section id="userProfileBadge" class="prof panel hidden">
+    <span id="displayAvatar">👤</span>
+    <div class="min0"><h2 id="displayName">Player</h2>
+      <small id="t-bestScoreLabel"><span id="t-bestTxt">PIPES CLEARED (XP):</span> <span id="bestScoreDisplay">0</span></small></div>
+  </section>
+
+  <div class="stage" id="stage" dir="ltr">
+    <div class="game-wrapper">
+      <!-- melonJS injects the canvas here -->
+      <div id="screen"></div>
+      <div id="pauseOv" class="ov hidden"><span class="big">⏸</span><h3 id="pauseTitle">Paused</h3><button id="resumeBtn" class="cta">Resume ▶</button></div>
     </div>
+  </div>
 
-    <!-- ================= Game Container ================= -->
-    <div class="w-full max-w-[500px] rounded-3xl shadow-2xl border-4 border-gray-300 dark:border-gray-700 relative game-wrapper">
-        <!-- Canvas placeholder (MelonJS will inject here) -->
-        <div id="screen" class="w-full h-full flex justify-center items-center"></div>
-    </div>
+  <div class="ct"><button id="flapBtn"><span>🐤</span><b id="t-flap">Flap</b></button></div>
+  <p class="tip" id="t-instruction">Space / click / tap to flap • M mute • P pause</p>
+</div>
 
-    <p id="t-instruction" class="text-xs font-bold text-gray-500 uppercase mt-4 text-center">Tap the game area to flap and fly!</p>
+<div id="onboardingModal" class="modal hidden">
+  <div class="card">
+    <div class="logo">🐤</div>
+    <h2 id="modalTitle">Mentra-Bird</h2>
+    <p id="modalSub">Create profile to save scores</p>
+    <label id="modalNameText" for="playerName">Player Name:</label>
+    <input type="text" id="playerName" dir="auto" maxlength="16" autocomplete="off">
+    <label id="modalAvatarText">Choose Avatar:</label>
+    <div class="avs" id="avatarContainer"></div>
+    <button id="modalStartBtn" class="cta">START PLAYING 🚀</button>
+  </div>
+</div>
 
-    <!-- ================= Onboarding Modal ================= -->
-    <div id="onboardingModal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-[100] flex items-center justify-center hidden px-4">
-        <div class="bg-white/95 dark:bg-slate-900 border border-gray-200 dark:border-slate-700 p-8 rounded-3xl shadow-2xl w-full max-w-sm text-center">
-            <h2 id="modalTitle" class="text-3xl font-black mb-2 bg-gradient-to-r from-brandPurple to-brandBlue bg-clip-text text-transparent">Mentra-Bird</h2>
-            <p id="modalSub" class="text-gray-500 dark:text-slate-400 mb-6 text-sm">Create profile to save scores</p>
-            
-            <div class="mb-4 text-left">
-                <label class="block text-sm font-bold mb-2 dark:text-white" id="modalNameText">Player Name:</label>
-                <input type="text" id="playerName" dir="ltr" class="w-full bg-gray-100 dark:bg-slate-800 border border-gray-300 dark:border-slate-600 text-gray-900 dark:text-white px-4 py-3 rounded-xl focus:outline-none focus:border-brandBlue text-center font-bold">
-            </div>
-            
-            <div class="mb-6 text-left">
-                <label id="modalAvatarText" class="block text-sm font-bold mb-2 dark:text-white">Choose Avatar:</label>
-                <div class="flex justify-center gap-2 flex-wrap" id="avatarContainer"></div>
-            </div>
+<!-- Original game scripts -->
+<script src="js/melonJS-min.js"></script>
+<script src="build/clumsy-min.js"></script>
+<script>window.onReady(function onReady() { game.onload(); });</script>
 
-            <button onclick="saveProfileData()" id="modalStartBtn" class="w-full bg-gradient-to-r from-brandPurple to-brandBlue text-white font-black py-3 rounded-xl shadow-lg transform hover:-translate-y-1 transition">
-                START PLAYING 🚀
-            </button>
-        </div>
-    </div>
+<script>
+(() => {
+const $ = id => document.getElementById(id), root = document.documentElement;
+const ls = { get: (k, d) => { try { return localStorage.getItem(k) ?? d; } catch (e) { return d; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
 
-    <!-- ================= Original Game Scripts ================= -->
-    <script type="text/javascript" src="js/melonJS-min.js" ></script>
-    <script type="text/javascript" src="build/clumsy-min.js" ></script>
-    <script type="text/javascript">
-        window.onReady(function onReady() {
-            game.onload();
-        });
-    </script>
+/* ---------- Theme & language ---------- */
+const TXT = {
+  en: { dir: 'ltr', langBtn: 'عربي', back: 'Hub', ins: 'Space / click / tap to flap • M mute • P pause', modalTitle: 'Mentra-Bird', modalSub: 'Create profile to save scores', name: 'Player Name:', avatar: 'Choose Avatar:',
+    go: 'START PLAYING 🚀', best: 'PIPES CLEARED (XP):', flap: 'Flap', paused: 'Paused', resume: 'Resume ▶', err: 'Please enter your name!' },
+  ar: { dir: 'rtl', langBtn: 'EN', back: 'الرئيسية', ins: 'مسافة / نقر / لمس للطيران • M كتم • P إيقاف', modalTitle: 'مينترا - الطائر', modalSub: 'أنشئ حساب لحفظ نتيجتك', name: 'اسم اللاعب:', avatar: 'اختر الأفاتار:',
+    go: 'ابدأ اللعب 🚀', best: 'الأنابيب المتخطاة (XP):', flap: 'رفرف', paused: 'إيقاف مؤقت', resume: 'متابعة ▶', err: 'الرجاء إدخال اسمك!' }
+};
+let theme = ls.get('MentraSuite_Theme', 'dark'), lang = ls.get('MentraSuite_Lang', 'en'), dbBestScore = 0;
+const tr = k => TXT[lang][k];
+function applyTheme() { root.classList.toggle('dark', theme === 'dark'); $('themeToggleBtn').textContent = theme === 'dark' ? '☀️' : '🌙'; const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = theme === 'dark' ? '#0b1636' : '#4ec0ff'; }
+function applyLanguage() {
+  const t = TXT[lang]; root.lang = lang; root.dir = t.dir;
+  const map = { langSwitcherBtn: 'langBtn', 't-backBtn': 'back', 't-instruction': 'ins', modalTitle: 'modalTitle', modalSub: 'modalSub', modalNameText: 'name', modalAvatarText: 'avatar', modalStartBtn: 'go', 't-bestTxt': 'best', 't-flap': 'flap', pauseTitle: 'paused', resumeBtn: 'resume' };
+  for (const id in map) $(id).textContent = t[map[id]];
+}
+function toggleTheme() { theme = theme === 'dark' ? 'light' : 'dark'; ls.set('MentraSuite_Theme', theme); applyTheme(); }
+function toggleLanguage() { lang = lang === 'en' ? 'ar' : 'en'; ls.set('MentraSuite_Lang', lang); applyLanguage(); }
+$('themeToggleBtn').onclick = toggleTheme; $('langSwitcherBtn').onclick = toggleLanguage;
 
-    <!-- ================= MentraSuite Integration Script ================= -->
-    <script>
-        /* 1. Theme Management */
-        const htmlEl = document.documentElement;
-        const themeBtn = document.getElementById('themeToggleBtn');
-        let currentTheme = localStorage.getItem('MentraSuite_Theme') || 'dark';
+/* ---------- Profile & score storage ---------- */
+let db = null; const STORE = 'UserData';
+const hasStore = () => db && db.objectStoreNames.contains(STORE);
+const openDB = () => new Promise(res => {
+  try {
+    const r = indexedDB.open('MentraSuite_DB', 2);
+    r.onupgradeneeded = e => { const d = e.target.result; if (!d.objectStoreNames.contains(STORE)) d.createObjectStore(STORE, { keyPath: 'id' }); };
+    r.onsuccess = () => { db = r.result; res(); }; r.onerror = r.onblocked = () => res();
+  } catch (e) { res(); }
+});
+const dbGet = k => new Promise(res => {
+  const fb = () => { try { res(JSON.parse(ls.get('MentraBird_' + k, 'null'))); } catch (e) { res(null); } };
+  if (!hasStore()) return fb();
+  try { const q = db.transaction(STORE).objectStore(STORE).get(k); q.onsuccess = () => (q.result ? res(q.result) : fb()); q.onerror = fb; } catch (e) { fb(); }
+});
+const dbPut = o => { ls.set('MentraBird_' + o.id, JSON.stringify(o)); if (hasStore()) try { db.transaction(STORE, 'readwrite').objectStore(STORE).put(o); } catch (e) {} };
+function saveScoreToDB(score) {
+  if (!(score > dbBestScore)) return; dbBestScore = score; $('bestScoreDisplay').textContent = score; dbPut({ id: 'bird_best_score', value: score });
+}
+// Called by the game (js/screens/gameover.js) at every Game Over with the pipes cleared
+window.onGameOverScore = s => saveScoreToDB(parseInt(s) || 0);
+function syncTopSteps() { // make the in-game "Higher Step" follow the stored best
+  if (!(window.me && me.save && me.save.add && window.game && game.data)) return setTimeout(syncTopSteps, 400);
+  try {
+    if (me.save.topSteps === undefined) me.save.add({ topSteps: dbBestScore });
+    else if (dbBestScore > me.save.topSteps) me.save.topSteps = dbBestScore;
+  } catch (e) { setTimeout(syncTopSteps, 600); }
+}
+function showProfile(name, avatar) { $('displayName').textContent = name; $('displayAvatar').textContent = avatar; $('userProfileBadge').classList.remove('hidden'); }
+const AVATARS = ['😎', '🤖', '👻', '👽', '🐱‍👤', '🦁', '🦊', '🐼']; let selectedAvatar = '🤖';
+AVATARS.forEach(e => {
+  const b = document.createElement('button'); b.className = 'avatar-btn' + (e === selectedAvatar ? ' sel' : ''); b.textContent = e;
+  b.onclick = () => { document.querySelectorAll('.avatar-btn').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); selectedAvatar = e; };
+  $('avatarContainer').appendChild(b);
+});
+function saveProfileData() {
+  const name = $('playerName').value.trim();
+  if (!name) { $('playerName').focus(); return alert(tr('err')); }
+  dbPut({ id: 'profile', name, avatar: selectedAvatar }); $('onboardingModal').classList.add('hidden'); showProfile(name, selectedAvatar);
+}
+$('modalStartBtn').onclick = saveProfileData;
+$('playerName').onkeydown = e => { if (e.key === 'Enter') saveProfileData(); };
 
-        function applyTheme(theme) {
-            if (theme === 'dark') {
-                htmlEl.classList.add('dark');
-                themeBtn.innerText = '☀️';
-            } else {
-                htmlEl.classList.remove('dark');
-                themeBtn.innerText = '🌙';
-            }
-        }
+/* ---------- Game controls bridge ---------- */
+const SPACE = 32, KEY_M = 77;
+const trig = (code, down) => { try { me.input.triggerKeyEvent(code, down); } catch (e) {} };
+const modalOpen = () => !$('onboardingModal').classList.contains('hidden');
+function pauseToggle() {
+  if (modalOpen() || !window.me || !me.state) return;
+  try {
+    if (me.state.isPaused()) { me.state.resume(true); }
+    else if (me.state.isCurrent(me.state.PLAY) && game.data.start) { me.state.pause(true); }
+  } catch (e) {}
+  refreshUI();
+}
+function muteToggle() { trig(KEY_M, true); setTimeout(() => { trig(KEY_M, false); refreshUI(); }, 60); }
+function refreshUI() {
+  let p = false; try { p = !!(window.me && me.state && me.state.isPaused()); } catch (e) {}
+  $('pauseOv').classList.toggle('hidden', !p); $('pauseBtn').textContent = p ? '▶' : '⏸';
+  $('muteBtn').textContent = (window.game && game.data && game.data.muted) ? '🔇' : '🔊';
+}
+setInterval(refreshUI, 300);
+$('pauseBtn').onclick = pauseToggle; $('muteBtn').onclick = muteToggle; $('resumeBtn').onclick = $('pauseOv').onclick = pauseToggle;
 
-        function toggleTheme() {
-            currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
-            localStorage.setItem('MentraSuite_Theme', currentTheme);
-            applyTheme(currentTheme);
-        }
-        applyTheme(currentTheme);
+// Big FLAP button (touch) + tapping anywhere outside the canvas. Canvas taps are handled by the engine itself.
+const flap = $('flapBtn');
+const down = e => { e.preventDefault(); flap.classList.add('on'); trig(SPACE, true); };
+const up = () => { flap.classList.remove('on'); trig(SPACE, false); };
+flap.addEventListener('pointerdown', down); ['pointerup', 'pointerleave', 'pointercancel'].forEach(n => flap.addEventListener(n, up));
+let tapId = null;
+document.addEventListener('pointerdown', e => {
+  if (modalOpen() || e.pointerType === 'mouse') return;
+  if (e.target.closest('a,button,input,.modal,canvas,.ov')) return;
+  tapId = e.pointerId; trig(SPACE, true);
+});
+['pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, e => { if (e.pointerId === tapId) { tapId = null; trig(SPACE, false); } }));
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.code === 'Space' || e.key === 'ArrowUp' || e.key === 'ArrowDown') e.preventDefault();
+  if ((e.key === 'p' || e.key === 'P' || e.key === 'Escape') && !e.repeat) { e.preventDefault(); pauseToggle(); }
+});
+document.addEventListener('contextmenu', e => { if ($('stage').contains(e.target)) e.preventDefault(); });
+Object.assign(window, { toggleLanguage, toggleTheme, saveProfileData });
 
-        /* 2. Language Management */
-        const translations = {
-            en: {
-                dir: "ltr", switchBtn: "عربي", backBtn: "Hub",
-                instruction: "Tap the game area to flap and fly!",
-                modalTitle: "Mentra-Bird", modalSub: "Create profile to save scores",
-                modalNameText: "Player Name:", modalAvatarText: "Choose Avatar:", modalStart: "START PLAYING 🚀",
-                bestScoreLabel: "PIPES CLEARED (XP): "
-            },
-            ar: {
-                dir: "rtl", switchBtn: "EN", backBtn: "الرئيسية",
-                instruction: "المس مساحة اللعبة لكي تطير وتتفادى الأنابيب!",
-                modalTitle: "مينترا - الطائر", modalSub: "أنشئ حساب لحفظ نتيجتك",
-                modalNameText: "اسم اللاعب:", modalAvatarText: "اختر الأفاتار:", modalStart: "ابدأ اللعب 🚀",
-                bestScoreLabel: "الأنابيب المتخطاة (XP): "
-            }
-        };
-
-        let currentLang = localStorage.getItem("MentraSuite_Lang") || "en";
-
-        function applyLanguage(lang) {
-            const t = translations[lang];
-            htmlEl.lang = lang; htmlEl.dir = t.dir;
-            
-            document.getElementById("langSwitcherBtn").innerText = t.switchBtn;
-            document.getElementById("t-backBtn").innerText = t.backBtn;
-            document.getElementById("t-instruction").innerText = t.instruction;
-            document.getElementById("modalTitle").innerText = t.modalTitle;
-            document.getElementById("modalSub").innerText = t.modalSub;
-            document.getElementById("modalNameText").innerText = t.modalNameText;
-            document.getElementById("modalAvatarText").innerText = t.modalAvatarText;
-            document.getElementById("modalStartBtn").innerText = t.modalStart;
-            
-            document.getElementById("t-bestScoreLabel").innerHTML = `${t.bestScoreLabel} <span id="bestScoreDisplay" class="text-brandBlue text-sm font-black">${dbBestScore}</span>`;
-        }
-
-        function toggleLanguage() {
-            currentLang = currentLang === "en" ? "ar" : "en";
-            localStorage.setItem("MentraSuite_Lang", currentLang);
-            applyLanguage(currentLang);
-        }
-
-        /* 3. Avatars Setup */
-        const avatars = ['😎', '🤖', '👻', '👽', '🐱‍👤', '🦁', '🦊', '🐼'];
-        let selectedAvatar = '🤖'; 
-        const avatarContainer = document.getElementById('avatarContainer');
-        
-        avatars.forEach(emoji => {
-            const btn = document.createElement('button');
-            btn.className = `avatar-btn w-10 h-10 text-xl bg-gray-200 dark:bg-slate-700 border-2 border-transparent rounded-lg flex items-center justify-center transition cursor-pointer ${emoji === selectedAvatar ? 'border-brandBlue bg-blue-100 dark:bg-blue-900 scale-110' : ''}`;
-            btn.innerText = emoji;
-            btn.onclick = () => {
-                document.querySelectorAll('.avatar-btn').forEach(b => {
-                    b.classList.remove('border-brandBlue', 'bg-blue-100', 'dark:bg-blue-900', 'scale-110');
-                });
-                btn.classList.add('border-brandBlue', 'bg-blue-100', 'dark:bg-blue-900', 'scale-110');
-                selectedAvatar = emoji;
-            };
-            avatarContainer.appendChild(btn);
-        });
-
-        /* 4. IndexedDB & Profile Management */
-        const dbName = "MentraSuite_DB";
-        const storeName = "UserData";
-        let db;
-        let dbBestScore = 0;
-
-        const request = indexedDB.open(dbName, 2);
-
-        request.onupgradeneeded = function(event) {
-            db = event.target.result;
-            if (!db.objectStoreNames.contains(storeName)) {
-                db.createObjectStore(storeName, { keyPath: "id" });
-            }
-        };
-
-        request.onsuccess = function(event) {
-            db = event.target.result;
-            checkUserProfile();
-            applyLanguage(currentLang);
-        };
-
-        function checkUserProfile() {
-            const transaction = db.transaction([storeName], "readonly");
-            const store = transaction.objectStore(storeName);
-            const profileReq = store.get("profile");
-            
-            profileReq.onsuccess = function() {
-                if (profileReq.result && profileReq.result.name) {
-                    showProfile(profileReq.result.name, profileReq.result.avatar);
-                    loadBestScore();
-                } else {
-                    document.getElementById('onboardingModal').classList.remove('hidden');
-                }
-            };
-        }
-
-        function saveProfileData() {
-            const nameInput = document.getElementById('playerName').value.trim();
-            if(!nameInput) return alert(currentLang === 'ar' ? "الرجاء إدخال اسمك!" : "Please enter your name!");
-
-            const transaction = db.transaction([storeName], "readwrite");
-            const store = transaction.objectStore(storeName);
-            store.put({ id: "profile", name: nameInput, avatar: selectedAvatar });
-            
-            document.getElementById('onboardingModal').classList.add('hidden');
-            showProfile(nameInput, selectedAvatar);
-        }
-
-        function showProfile(name, avatar) {
-            document.getElementById('displayName').innerText = name;
-            document.getElementById('displayAvatar').innerText = avatar;
-            document.getElementById('userProfileBadge').classList.remove('hidden');
-            document.getElementById('userProfileBadge').classList.add('flex');
-        }
-
-        /* 5. Score Extraction & Syncing for Clumsy Bird */
-        function loadBestScore() {
-            const transaction = db.transaction([storeName], "readonly");
-            const store = transaction.objectStore(storeName);
-            const scoreReq = store.get("bird_best_score");
-
-            scoreReq.onsuccess = function() {
-                if (scoreReq.result) {
-                    dbBestScore = parseInt(scoreReq.result.value) || 0;
-                    document.getElementById('bestScoreDisplay').innerText = dbBestScore;
-                }
-            };
-        }
-
-        function saveScoreToDB(score) {
-            if (!db || score <= dbBestScore) return;
-            dbBestScore = score;
-            document.getElementById('bestScoreDisplay').innerText = dbBestScore;
-            
-            const transaction = db.transaction([storeName], "readwrite");
-            const store = transaction.objectStore(storeName);
-            store.put({ id: "bird_best_score", value: score });
-        }
-
-        // مراقبة السكور المخفي داخل كائنات اللعبة بشكل دوري
-        setInterval(() => {
-            try {
-                // الطريقة الأولى: سحب البيانات من كائن me.save (المحرك الخاص بـ MelonJS)
-                if (window.me && me.save && typeof me.save.topSteps !== 'undefined') {
-                    if (me.save.topSteps > dbBestScore) {
-                        saveScoreToDB(me.save.topSteps);
-                    }
-                }
-                
-                // الطريقة الثانية: كإجراء احتياطي نقرأها من الـ localStorage المدمج
-                let savedDataStr = localStorage.getItem('me.save');
-                if (savedDataStr) {
-                    let parsed = JSON.parse(savedDataStr);
-                    if (parsed && parsed.topSteps > dbBestScore) {
-                        saveScoreToDB(parsed.topSteps);
-                    }
-                }
-            } catch(e) { 
-                // Ignore any silent errors if game isn't fully loaded yet
-            }
-        }, 1500);
-
-    </script>
+/* ---------- Boot ---------- */
+applyTheme(); applyLanguage();
+openDB().then(async () => {
+  const p = await dbGet('profile'), s = await dbGet('bird_best_score');
+  dbBestScore = s ? parseInt(s.value) || 0 : 0; $('bestScoreDisplay').textContent = dbBestScore; syncTopSteps();
+  if (p && p.name) showProfile(p.name, p.avatar); else $('onboardingModal').classList.remove('hidden');
+});
+})();
+</script>
 </body>
 </html>

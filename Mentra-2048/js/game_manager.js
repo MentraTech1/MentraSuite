@@ -9,6 +9,7 @@ function GameManager(size, InputManager, Actuator, StorageManager) {
   this.inputManager.on("move", this.move.bind(this));
   this.inputManager.on("restart", this.restart.bind(this));
   this.inputManager.on("keepPlaying", this.keepPlaying.bind(this));
+  this.inputManager.on("undo", this.undo.bind(this));
 
   this.setup();
 }
@@ -33,6 +34,7 @@ GameManager.prototype.isGameTerminated = function () {
 
 // Set up the game
 GameManager.prototype.setup = function () {
+  this.history = []; // snapshots for undo (kept in memory)
   var previousState = this.storageManager.getGameState();
 
   // Reload the game from a previous game if present
@@ -93,7 +95,8 @@ GameManager.prototype.actuate = function () {
     over:       this.over,
     won:        this.won,
     bestScore:  this.storageManager.getBestScore(),
-    terminated: this.isGameTerminated()
+    terminated: this.isGameTerminated(),
+    canUndo:    this.history.length > 0
   });
 
 };
@@ -126,6 +129,21 @@ GameManager.prototype.moveTile = function (tile, cell) {
   tile.updatePosition(cell);
 };
 
+// Step back to the state before the last move
+GameManager.prototype.undo = function () {
+  if (!this.history.length) return;
+
+  var state = JSON.parse(this.history.pop());
+  this.grid        = new Grid(state.grid.size, state.grid.cells);
+  this.score       = state.score;
+  this.over        = false;
+  this.won         = state.won;
+  this.keepPlaying = state.keepPlaying;
+
+  this.actuator.continueGame(); // hide any win/lose message
+  this.actuate();
+};
+
 // Move tiles on the grid in the specified direction
 GameManager.prototype.move = function (direction) {
   // 0: up, 1: right, 2: down, 3: left
@@ -138,6 +156,7 @@ GameManager.prototype.move = function (direction) {
   var vector     = this.getVector(direction);
   var traversals = this.buildTraversals(vector);
   var moved      = false;
+  var snapshot   = JSON.stringify(this.serialize());
 
   // Save the current tile positions and remove merger information
   this.prepareTiles();
@@ -180,6 +199,9 @@ GameManager.prototype.move = function (direction) {
   });
 
   if (moved) {
+    this.history.push(snapshot);
+    if (this.history.length > 20) this.history.shift();
+
     this.addRandomTile();
 
     if (!this.movesAvailable()) {

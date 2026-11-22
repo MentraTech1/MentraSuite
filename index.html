@@ -2,635 +2,151 @@
 <html lang="en" dir="ltr" class="dark">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>MentraSuite - Game Hub</title>
-  
-  <!-- PWA Meta Tags -->
+  <meta name="description" content="MentraSuite — one profile, nine arcade games. Play on phone, tablet or desktop, even offline.">
+
+  <!-- PWA -->
   <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#0f172a">
+  <meta name="theme-color" content="#0b1020">
+  <meta name="color-scheme" content="dark light">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="MentraSuite">
-  <link rel="apple-touch-icon" href="icon.png">
-  <link rel="icon" href="icon.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="icon" type="image/png" href="icon.png">
 
-  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Poppins:wght@400;600;800;900&display=swap" rel="stylesheet">
-  
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="assets/hub.css">
   <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Poppins', 'Cairo', 'sans-serif'],
-          },
-          colors: {
-            brandBlue: '#00f2fe',
-            brandPurple: '#4facfe',
-            mentraGold: '#FFD700',
-          }
-        }
-      }
-    }
+    /* apply saved theme before first paint (no flash) */
+    (function () {
+      try {
+        var t = localStorage.getItem('MentraSuite_Theme') || 'dark';
+        document.documentElement.classList.toggle('dark', t === 'dark');
+      } catch (e) {}
+    })();
   </script>
-
-  <style>
-    body { transition: background-color 0.3s ease, color 0.3s ease; overflow-x: hidden; }
-    html[lang="ar"] body { font-family: 'Cairo', sans-serif !important; }
-    
-    .glass-panel {
-      background: rgba(255, 255, 255, 0.7);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.3);
-    }
-    .dark .glass-panel {
-      background: rgba(15, 23, 42, 0.7);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-    }
-
-    .avatar-btn.selected {
-      border-color: #00f2fe;
-      background: rgba(0, 242, 254, 0.2);
-      transform: scale(1.15);
-      box-shadow: 0 0 15px rgba(0, 242, 254, 0.4);
-    }
-    
-    .game-card:hover .game-img { transform: scale(1.05); }
-    .rank-glow { text-shadow: 0 0 10px rgba(0, 242, 254, 0.5); }
-    
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } } 
-    .animate-fade-in { animation: fadeIn 0.5s ease-out forwards; }
-  </style>
 </head>
 
-<body class="bg-gray-100 dark:bg-slate-900 text-gray-900 dark:text-gray-100 min-h-screen flex flex-col relative selection:bg-brandBlue selection:text-white pb-6">
+<body>
+  <div class="bg-orbs" aria-hidden="true"><i></i><i></i><i></i></div>
 
-  <!-- Background Shapes -->
-  <div class="fixed top-[-10%] left-[-10%] w-64 h-64 sm:w-96 sm:h-96 bg-blue-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 dark:opacity-20 animate-pulse z-0"></div>
-  <div class="fixed bottom-[-10%] right-[-10%] w-64 h-64 sm:w-96 sm:h-96 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 dark:opacity-20 animate-pulse z-0"></div>
-
-  <!-- Navbar -->
-  <header class="w-full p-3 sm:p-6 z-10 relative">
-    <div class="max-w-6xl mx-auto flex justify-between items-center glass-panel rounded-2xl px-4 py-3 sm:px-6 sm:py-4 shadow-lg">
-      <div class="flex items-center gap-2 sm:gap-3">
-        <div class="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-br from-brandPurple to-brandBlue rounded-xl flex items-center justify-center text-white font-black text-lg sm:text-xl shadow-lg">M</div>
-        <h1 class="text-lg sm:text-2xl font-black tracking-wider bg-clip-text text-transparent bg-gradient-to-r from-brandPurple to-brandBlue" id="t-logo">MentraSuite</h1>
+  <!-- ============ Navbar ============ -->
+  <header class="nav-wrap">
+    <nav class="nav glass">
+      <div class="brand">
+        <span class="logo-mark" aria-hidden="true">M</span>
+        <h1 id="t-logo">MentraSuite</h1>
       </div>
-      
-      <div class="flex gap-2 sm:gap-3 items-center">
-        <!-- Install App Button (Hidden by default, shown via JS if PWA is ready) -->
-        <button id="installAppBtn" class="hidden items-center gap-1 sm:gap-2 px-3 py-1.5 sm:px-4 sm:py-2 bg-gradient-to-r from-brandPurple to-brandBlue text-white rounded-full font-bold text-xs sm:text-sm transition-all hover:scale-105 shadow-[0_0_15px_rgba(0,242,254,0.4)] hover:shadow-[0_0_20px_rgba(0,242,254,0.6)] border border-white/20">
-          <span id="t-installBtn">Install App</span> <span class="text-base sm:text-lg leading-none">📱</span>
+      <div class="nav-actions">
+        <button type="button" id="installAppBtn" class="install-btn" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+          <span id="t-installBtn">Install App</span>
         </button>
-
-        <button onclick="toggleTheme()" id="themeToggleBtn" class="w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center bg-gray-200 dark:bg-slate-800 rounded-full transition-transform hover:scale-110 shadow-inner text-sm sm:text-base">🌙</button>
-        <button onclick="toggleLanguage()" id="langSwitcherBtn" class="px-3 py-1.5 sm:px-4 sm:py-2 bg-gray-200 dark:bg-slate-800 rounded-full font-bold text-xs sm:text-sm transition-transform hover:scale-110 shadow-inner">عربي</button>
+        <button type="button" id="themeToggleBtn" class="icon-btn" aria-label="Toggle theme">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        </button>
+        <button type="button" id="langSwitcherBtn" class="icon-btn lang-btn" aria-label="Change language">عربي</button>
       </div>
-    </div>
+    </nav>
   </header>
 
-  <!-- Main Content -->
-  <main class="flex-1 w-full max-w-6xl mx-auto p-4 sm:p-6 z-10 relative flex flex-col items-center justify-center">
+  <main class="container">
 
-    <!-- Onboarding -->
-    <div id="onboardingSection" class="w-full max-w-lg glass-panel p-6 sm:p-8 rounded-3xl shadow-2xl text-center hidden transform transition-all duration-500 scale-95 opacity-0 mt-10">
-      <h2 id="t-welcomeTitle" class="text-2xl sm:text-3xl font-black mb-2">Welcome to the Hub!</h2>
-      <p id="t-welcomeSub" class="text-gray-500 dark:text-gray-400 mb-6 sm:mb-8 text-xs sm:text-sm">Create your universal gaming profile</p>
-      
-      <div class="mb-5 sm:mb-6 text-left rtl:text-right">
-        <label id="t-nameLabel" class="block text-xs sm:text-sm font-bold mb-2 ml-1 text-gray-700 dark:text-gray-300">Player Name</label>
-        <input type="text" id="playerName" dir="ltr" placeholder="ex: CyberNinja" class="w-full bg-white/50 dark:bg-black/50 border-2 border-gray-200 dark:border-gray-700 rounded-xl px-4 py-3 focus:outline-none focus:border-brandBlue font-bold text-base sm:text-lg text-center transition-colors">
-      </div>
-      <div class="mb-6 sm:mb-8 text-left rtl:text-right">
-        <label id="t-avatarLabel" class="block text-xs sm:text-sm font-bold mb-3 ml-1 text-gray-700 dark:text-gray-300">Select Avatar</label>
-        <div class="flex justify-center gap-2 sm:gap-3 flex-wrap" id="avatarContainer"></div>
-      </div>
-      <button onclick="saveProfile()" class="w-full bg-gradient-to-r from-brandPurple to-brandBlue text-white font-black text-base sm:text-lg py-3 sm:py-4 rounded-xl shadow-[0_10px_20px_rgba(0,242,254,0.3)] hover:-translate-y-1 hover:shadow-[0_15px_25px_rgba(0,242,254,0.4)] transition-all">
-        <span id="t-startBtn">ENTER ARCADE</span> 🚀
-      </button>
-    </div>
+    <!-- ============ Onboarding ============ -->
+    <section id="onboardingSection" class="onboarding glass hidden" aria-labelledby="t-welcomeTitle">
+      <div class="onboard-logo" aria-hidden="true">M</div>
+      <h2 id="t-welcomeTitle">Welcome to the Hub!</h2>
+      <p id="t-welcomeSub" class="sub">Create your universal gaming profile</p>
 
-    <!-- Dashboard -->
-    <div id="dashboardSection" class="w-full hidden flex-col items-center">
-      
-      <!-- User Profile Header -->
-      <div class="flex flex-col mb-8 sm:mb-12 glass-panel px-4 sm:px-8 py-6 rounded-3xl shadow-xl w-full max-w-4xl relative overflow-hidden">
-        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 sm:gap-6 w-full relative z-10">
-          <div class="flex flex-col sm:flex-row items-center gap-3 sm:gap-6 text-center sm:text-left rtl:sm:text-right">
-            <div id="dashAvatar" class="w-16 h-16 sm:w-20 sm:h-20 shrink-0 text-3xl sm:text-4xl bg-gray-200 dark:bg-slate-800 border-4 border-brandBlue rounded-full flex items-center justify-center shadow-[0_0_20px_rgba(0,242,254,0.3)]"></div>
+      <div class="field">
+        <label for="playerName" id="t-nameLabel">Player Name</label>
+        <input type="text" id="playerName" dir="auto" maxlength="20" placeholder="ex: CyberNinja" autocomplete="nickname" autocapitalize="words" enterkeyhint="go">
+      </div>
+      <div class="field">
+        <label id="t-avatarLabel">Select Avatar</label>
+        <div class="avatars" id="avatarContainer" role="group"></div>
+      </div>
+      <button type="button" id="saveProfileBtn" class="btn-primary"><span id="t-startBtn">ENTER ARCADE</span> 🚀</button>
+      <button type="button" id="cancelEditBtn" class="btn-link hidden"><span id="t-cancelBtn">Cancel</span></button>
+    </section>
+
+    <!-- ============ Dashboard ============ -->
+    <section id="dashboardSection" class="dashboard hidden">
+
+      <div class="profile-card glass">
+        <div class="profile-top">
+          <div class="profile-id">
+            <div id="dashAvatar" class="dash-avatar">🤖</div>
+            <div class="profile-text">
+              <p id="t-hello" class="eyebrow">Welcome Back,</p>
+              <h2 id="dashName" class="dash-name">Player</h2>
+            </div>
+          </div>
+          <div class="xp-box">
+            <p id="t-totalXpLabel" class="eyebrow">Total XP</p>
+            <p id="totalXpDisplay" class="xp-value">0</p>
+            <button type="button" id="editProfileBtn" class="btn-link small"><span id="t-editProfile">Edit Profile</span></button>
+          </div>
+        </div>
+
+        <div class="rank">
+          <div class="rank-row">
             <div>
-              <p id="t-hello" class="text-gray-500 dark:text-gray-400 text-xs sm:text-sm font-bold uppercase tracking-wider">Welcome Back,</p>
-              <h2 id="dashName" class="text-2xl sm:text-4xl font-black bg-clip-text text-transparent bg-gradient-to-r from-brandPurple to-brandBlue mt-1">Player</h2>
+              <p id="t-currentRankLabel" class="eyebrow">Current Rank</p>
+              <h3 id="currentRankDisplay" class="rank-name">Novice</h3>
+            </div>
+            <div class="rank-next">
+              <p id="t-nextRankLabel" class="eyebrow">Next Rank</p>
+              <h3 id="nextRankDisplay">Beginner</h3>
             </div>
           </div>
-          <div class="flex flex-col items-center sm:items-end gap-2 mt-2 sm:mt-0">
-            <div class="text-center sm:text-right bg-white/50 dark:bg-black/50 px-4 py-2 rounded-xl shadow-inner border border-gray-200 dark:border-gray-700 w-full sm:w-auto">
-                <p id="t-totalXpLabel" class="text-[10px] text-gray-500 uppercase font-black tracking-widest">Total XP</p>
-                <p id="totalXpDisplay" class="text-xl sm:text-2xl font-black text-mentraGold drop-shadow-md">0</p>
-            </div>
-            <button onclick="resetProfile()" id="t-editProfile" class="text-[10px] uppercase tracking-wider text-gray-500 hover:text-red-500 font-bold transition-colors">Edit Profile</button>
+          <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="rankProgress">
+            <div id="rankProgressBar" class="progress-bar" style="width:0%"></div>
           </div>
-        </div>
-
-        <div class="w-full h-px bg-gray-200 dark:bg-gray-700 my-4 sm:my-5 relative z-10"></div>
-
-        <div class="w-full relative z-10">
-          <div class="flex justify-between items-end mb-2">
-            <div>
-                <p class="text-[9px] sm:text-[10px] font-bold text-gray-500 uppercase" id="t-currentRankLabel">Current Rank</p>
-                <h3 id="currentRankDisplay" class="text-lg sm:text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-brandBlue to-purple-500 rank-glow mt-1">Novice</h3>
-            </div>
-            <div class="text-right">
-                <p class="text-[9px] sm:text-[10px] font-bold text-gray-500 uppercase" id="t-nextRankLabel">Next Rank</p>
-                <h3 id="nextRankDisplay" class="text-xs sm:text-sm font-bold text-gray-400 dark:text-gray-500 mt-1">Beginner</h3>
-            </div>
-          </div>
-          <div class="w-full bg-gray-300 dark:bg-gray-800 rounded-full h-2.5 sm:h-4 shadow-inner relative overflow-hidden border border-gray-400 dark:border-gray-700">
-              <div id="rankProgressBar" class="bg-gradient-to-r from-brandBlue via-purple-500 to-brandPurple h-full rounded-full transition-all duration-1000 ease-out shadow-[0_0_10px_rgba(0,242,254,0.8)]" style="width: 0%"></div>
-          </div>
-          <p id="motivationalQuote" class="text-center text-[10px] sm:text-sm mt-3 sm:mt-4 font-bold italic text-brandPurple animate-pulse px-2">Start playing to earn XP!</p>
+          <p id="motivationalQuote" class="quote">Start playing to earn XP!</p>
         </div>
       </div>
 
-      <!-- Games Grid -->
-      <div class="w-full mb-10">
-        <h3 id="t-gamesTitle" class="text-xl sm:text-2xl font-black mb-4 sm:mb-6 border-b-2 border-gray-200 dark:border-gray-800 pb-2 inline-block">Your Games Collection</h3>
-        
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-8">
-          
-          <!-- Mentra-2048 -->
-          <div class="game-card glass-panel rounded-3xl overflow-hidden shadow-lg hover:shadow-2xl transition-shadow flex flex-col">
-            <div class="h-36 sm:h-48 overflow-hidden relative bg-slate-800 flex items-center justify-center">
-              <div class="game-img absolute inset-0 bg-[url('https://images.unsplash.com/photo-1614680376593-902f74cf0d41?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80')] bg-cover bg-center opacity-40 transition-transform duration-500"></div>
-              <h3 class="relative z-10 text-3xl sm:text-4xl font-black bg-clip-text text-transparent bg-gradient-to-r from-[#f83600] to-[#f9d423] drop-shadow-md text-center leading-tight">Mentra<br>2048</h3>
-            </div>
-            <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between">
-              <div>
-                <h4 class="text-lg sm:text-xl font-bold mb-1">Mentra-2048</h4>
-                <p id="t-2048Desc" class="text-gray-500 dark:text-gray-400 text-xs sm:text-sm mb-4">Merge numbers and reach the ultimate tile.</p>
-              </div>
-              <div class="flex items-end justify-between mt-auto">
-                <div>
-                  <p id="t-2048ScoreLabel" class="text-[10px] sm:text-xs font-bold text-gray-400 uppercase">Best Score (XP)</p>
-                  <p id="score2048Display" class="text-xl sm:text-2xl font-black text-orange-500">0</p>
-                </div>
-                <a href="./Mentra-2048/index.html" class="bg-gradient-to-r from-[#f83600] to-[#f9d423] text-white font-black px-4 py-2.5 sm:px-6 sm:py-3 rounded-xl transition-transform hover:scale-105 active:scale-95 shadow-lg text-sm sm:text-base t-playBtn">PLAY ▶</a>
-              </div>
-            </div>
-          </div>
-
-          <!-- Mentra-PacMan -->
-          <div class="game-card glass-panel rounded-3xl overflow-hidden shadow-lg hover:shadow-2xl transition-shadow flex flex-col">
-            <div class="h-36 sm:h-48 overflow-hidden relative bg-black flex items-center justify-center">
-              <div class="game-img absolute inset-0 bg-[url('https://images.unsplash.com/photo-1552820728-8b83bb6b773f?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80')] bg-cover bg-center opacity-60 transition-transform duration-500"></div>
-              <h3 class="relative z-10 text-3xl sm:text-4xl font-black text-yellow-400 drop-shadow-[0_0_15px_rgba(250,204,21,0.8)] text-center leading-tight">Mentra<br>PAC-MAN</h3>
-            </div>
-            <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between">
-              <div>
-                <h4 class="text-lg sm:text-xl font-bold mb-1">Mentra-PacMan</h4>
-                <p id="t-pacmanDesc" class="text-gray-500 dark:text-gray-400 text-xs sm:text-sm mb-4">Classic arcade with a cyberpunk twist.</p>
-              </div>
-              <div class="flex items-end justify-between mt-auto">
-                <div>
-                  <p id="t-pacmanScoreLabel" class="text-[10px] sm:text-xs font-bold text-gray-400 uppercase">High Score (XP)</p>
-                  <p id="pacmanScoreDisplay" class="text-xl sm:text-2xl font-black text-yellow-500">0</p>
-                </div>
-                <a href="./Mentra-PacMan/index.html" class="bg-yellow-400 hover:bg-yellow-500 text-black font-black px-4 py-2.5 sm:px-6 sm:py-3 rounded-xl transition-transform hover:scale-105 active:scale-95 shadow-lg text-sm sm:text-base t-playBtn">PLAY ▶</a>
-              </div>
-            </div>
-          </div>
-
-          <!-- Mentra-TRex -->
-          <div class="game-card glass-panel rounded-3xl overflow-hidden shadow-lg hover:shadow-2xl transition-shadow flex flex-col">
-            <div class="h-36 sm:h-48 overflow-hidden relative bg-gray-200 dark:bg-gray-800 flex items-center justify-center">
-              <div class="game-img absolute inset-0 bg-[url('https://images.unsplash.com/photo-1518558997970-4ddd2bbff724?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80')] bg-cover bg-center opacity-40 transition-transform duration-500 grayscale"></div>
-              <h3 class="relative z-10 text-3xl sm:text-4xl font-black text-gray-700 dark:text-gray-300 tracking-widest text-center leading-tight">Mentra<br>T-REX</h3>
-            </div>
-            <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between">
-              <div>
-                <h4 class="text-lg sm:text-xl font-bold mb-1">Mentra-TRex</h4>
-                <p id="t-trexDesc" class="text-gray-500 dark:text-gray-400 text-xs sm:text-sm mb-4">Dodge cactus and pterodactyls in the desert.</p>
-              </div>
-              <div class="flex items-end justify-between mt-auto">
-                <div>
-                  <p id="t-trexScoreLabel" class="text-[10px] sm:text-xs font-bold text-gray-400 uppercase">Best Run (XP)</p>
-                  <p id="scoreTrexDisplay" class="text-xl sm:text-2xl font-black text-gray-600 dark:text-gray-400">0</p>
-                </div>
-                <a href="./Mentra-TRex/index.html" class="bg-gray-600 hover:bg-gray-700 text-white font-black px-4 py-2.5 sm:px-6 sm:py-3 rounded-xl transition-transform hover:scale-105 active:scale-95 shadow-lg text-sm sm:text-base t-playBtn">PLAY ▶</a>
-              </div>
-            </div>
-          </div>
-
-          <!-- Mentra-Bird -->
-          <div class="game-card glass-panel rounded-3xl overflow-hidden shadow-lg hover:shadow-2xl transition-shadow flex flex-col">
-            <div class="h-36 sm:h-48 overflow-hidden relative bg-blue-300 dark:bg-blue-900 flex items-center justify-center">
-              <div class="game-img absolute inset-0 bg-[url('https://images.unsplash.com/photo-1549608276-5786777e6587?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80')] bg-cover bg-center opacity-50 transition-transform duration-500"></div>
-              <h3 class="relative z-10 text-3xl sm:text-4xl font-black text-white drop-shadow-[0_4px_4px_rgba(0,0,0,0.5)] text-center leading-tight">Mentra<br>BIRD</h3>
-            </div>
-            <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between">
-              <div>
-                <h4 class="text-lg sm:text-xl font-bold mb-1">Mentra-Bird</h4>
-                <p id="t-birdDesc" class="text-gray-500 dark:text-gray-400 text-xs sm:text-sm mb-4">Tap to flap and avoid the pipes. Warning: Hard!</p>
-              </div>
-              <div class="flex items-end justify-between mt-auto">
-                <div>
-                  <p id="t-birdScoreLabel" class="text-[10px] sm:text-xs font-bold text-gray-400 uppercase">Pipes Cleared (XP)</p>
-                  <p id="scoreBirdDisplay" class="text-xl sm:text-2xl font-black text-blue-500">0</p>
-                </div>
-                <a href="./Mentra-Bird/index.html" class="bg-blue-500 hover:bg-blue-600 text-white font-black px-4 py-2.5 sm:px-6 sm:py-3 rounded-xl transition-transform hover:scale-105 active:scale-95 shadow-lg text-sm sm:text-base t-playBtn">PLAY ▶</a>
-              </div>
-            </div>
-          </div>
-
-          <!-- Mentra-Box -->
-          <div class="game-card glass-panel rounded-3xl overflow-hidden shadow-lg hover:shadow-2xl transition-shadow flex flex-col">
-            <div class="h-36 sm:h-48 overflow-hidden relative bg-teal-900 flex items-center justify-center">
-              <div class="game-img absolute inset-0 bg-[url('https://images.unsplash.com/photo-1616010584488-842278e3be16?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80')] bg-cover bg-center opacity-50 transition-transform duration-500"></div>
-              <h3 class="relative z-10 text-3xl sm:text-4xl font-black text-teal-300 drop-shadow-[0_4px_4px_rgba(0,0,0,0.5)] text-center leading-tight">Mentra<br>BOX</h3>
-            </div>
-            <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between">
-              <div>
-                <h4 class="text-lg sm:text-xl font-bold mb-1">Mentra-Box</h4>
-                <p id="t-boxDesc" class="text-gray-500 dark:text-gray-400 text-xs sm:text-sm mb-4">Stack the blocks as high as you can.</p>
-              </div>
-              <div class="flex items-end justify-between mt-auto">
-                <div>
-                  <p id="t-boxScoreLabel" class="text-[10px] sm:text-xs font-bold text-gray-400 uppercase">Highest Tower (XP)</p>
-                  <p id="scoreBoxDisplay" class="text-xl sm:text-2xl font-black text-teal-400">0</p>
-                </div>
-                <a href="./Mentra-Box/index.html" class="bg-teal-500 hover:bg-teal-600 text-white font-black px-4 py-2.5 sm:px-6 sm:py-3 rounded-xl transition-transform hover:scale-105 active:scale-95 shadow-lg text-sm sm:text-base t-playBtn">PLAY ▶</a>
-              </div>
-            </div>
-          </div>
-
-          <!-- Mentra-Space -->
-          <div class="game-card glass-panel rounded-3xl overflow-hidden shadow-lg hover:shadow-2xl transition-shadow flex flex-col">
-            <div class="h-36 sm:h-48 overflow-hidden relative bg-indigo-900 flex items-center justify-center">
-              <div class="game-img absolute inset-0 bg-[url('https://images.unsplash.com/photo-1462331940025-496dfbfc7564?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80')] bg-cover bg-center opacity-60 transition-transform duration-500"></div>
-              <h3 class="relative z-10 text-3xl sm:text-4xl font-black text-indigo-300 drop-shadow-[0_4px_4px_rgba(0,0,0,0.8)] text-center leading-tight">Mentra<br>SPACE</h3>
-            </div>
-            <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between">
-              <div>
-                <h4 class="text-lg sm:text-xl font-bold mb-1">Mentra-Space</h4>
-                <p id="t-spaceDesc" class="text-gray-500 dark:text-gray-400 text-xs sm:text-sm mb-4">Survive the cosmic battle and destroy enemies.</p>
-              </div>
-              <div class="flex items-end justify-between mt-auto">
-                <div>
-                  <p id="t-spaceScoreLabel" class="text-[10px] sm:text-xs font-bold text-gray-400 uppercase">Space Score (XP)</p>
-                  <p id="scoreSpaceDisplay" class="text-xl sm:text-2xl font-black text-indigo-400">0</p>
-                </div>
-                <a href="./Mentra-Space/index.html" class="bg-indigo-500 hover:bg-indigo-600 text-white font-black px-4 py-2.5 sm:px-6 sm:py-3 rounded-xl transition-transform hover:scale-105 active:scale-95 shadow-lg text-sm sm:text-base t-playBtn">PLAY ▶</a>
-              </div>
-            </div>
-          </div>
-
-          <!-- Mentra-Tetris -->
-          <div class="game-card glass-panel rounded-3xl overflow-hidden shadow-lg hover:shadow-2xl transition-shadow flex flex-col">
-            <div class="h-36 sm:h-48 overflow-hidden relative bg-gradient-to-br from-purple-900 to-indigo-900 flex items-center justify-center">
-              <div class="game-img absolute inset-0 bg-[url('https://images.unsplash.com/photo-1550745165-9bc0b252726f?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80')] bg-cover bg-center opacity-50 transition-transform duration-500"></div>
-              <h3 class="relative z-10 text-3xl sm:text-4xl font-black text-fuchsia-400 drop-shadow-[0_4px_4px_rgba(0,0,0,0.8)] text-center leading-tight">Mentra<br>TETRIS</h3>
-            </div>
-            <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between">
-              <div>
-                <h4 class="text-lg sm:text-xl font-bold mb-1">Mentra-Tetris</h4>
-                <p id="t-tetrisDesc" class="text-gray-500 dark:text-gray-400 text-xs sm:text-sm mb-4">Drop blocks, clear lines, and score high.</p>
-              </div>
-              <div class="flex items-end justify-between mt-auto">
-                <div>
-                  <p id="t-tetrisScoreLabel" class="text-[10px] sm:text-xs font-bold text-gray-400 uppercase">Tetris Score (XP)</p>
-                  <p id="scoreTetrisDisplay" class="text-xl sm:text-2xl font-black text-fuchsia-400">0</p>
-                </div>
-                <a href="./Mentra-Tetris/index.html" class="bg-fuchsia-500 hover:bg-fuchsia-600 text-white font-black px-4 py-2.5 sm:px-6 sm:py-3 rounded-xl transition-transform hover:scale-105 active:scale-95 shadow-lg text-sm sm:text-base t-playBtn">PLAY ▶</a>
-              </div>
-            </div>
-          </div>
-
-          <!-- Mentra-Memory -->
-          <div class="game-card glass-panel rounded-3xl overflow-hidden shadow-lg hover:shadow-2xl transition-shadow flex flex-col">
-            <div class="h-36 sm:h-48 overflow-hidden relative bg-gradient-to-br from-orange-400 to-red-500 flex items-center justify-center">
-              <div class="game-img absolute inset-0 bg-[url('https://images.unsplash.com/photo-1606326608606-aa0b62935f2b?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80')] bg-cover bg-center opacity-40 transition-transform duration-500 mix-blend-overlay"></div>
-              <h3 class="relative z-10 text-3xl sm:text-4xl font-black text-white drop-shadow-[0_4px_4px_rgba(0,0,0,0.5)] text-center leading-tight">Mentra<br>MEMORY</h3>
-            </div>
-            <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between">
-              <div>
-                <h4 class="text-lg sm:text-xl font-bold mb-1">Mentra-Memory</h4>
-                <p id="t-memoryDesc" class="text-gray-500 dark:text-gray-400 text-xs sm:text-sm mb-4">Flip cards and find matching pairs quickly.</p>
-              </div>
-              <div class="flex items-end justify-between mt-auto">
-                <div>
-                  <p id="t-memoryScoreLabel" class="text-[10px] sm:text-xs font-bold text-gray-400 uppercase">Best Memory (XP)</p>
-                  <p id="scoreMemoryDisplay" class="text-xl sm:text-2xl font-black text-orange-500">0</p>
-                </div>
-                <a href="./Mentra-Memory/index.html" class="bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white font-black px-4 py-2.5 sm:px-6 sm:py-3 rounded-xl transition-transform hover:scale-105 active:scale-95 shadow-lg text-sm sm:text-base t-playBtn">PLAY ▶</a>
-              </div>
-            </div>
-          </div>
-
-          <!-- Mentra-Snake -->
-          <div class="game-card glass-panel rounded-3xl overflow-hidden shadow-lg hover:shadow-2xl transition-shadow flex flex-col">
-            <div class="h-36 sm:h-48 overflow-hidden relative bg-green-900 flex items-center justify-center">
-              <div class="game-img absolute inset-0 bg-[url('https://images.unsplash.com/photo-1541414771441-118fb36c05d7?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80')] bg-cover bg-center opacity-50 transition-transform duration-500 mix-blend-overlay"></div>
-              <h3 class="relative z-10 text-3xl sm:text-4xl font-black text-green-400 drop-shadow-[0_4px_4px_rgba(0,0,0,0.8)] text-center leading-tight">Mentra<br>SNAKE</h3>
-            </div>
-            <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between">
-              <div>
-                <h4 class="text-lg sm:text-xl font-bold mb-1">Mentra-Snake</h4>
-                <p id="t-snakeDesc" class="text-gray-500 dark:text-gray-400 text-xs sm:text-sm mb-4">Eat apples, grow longer, and don't hit the walls!</p>
-              </div>
-              <div class="flex items-end justify-between mt-auto">
-                <div>
-                  <p id="t-snakeScoreLabel" class="text-[10px] sm:text-xs font-bold text-gray-400 uppercase">Longest Snake (XP)</p>
-                  <p id="scoreSnakeDisplay" class="text-xl sm:text-2xl font-black text-green-500">0</p>
-                </div>
-                <a href="./Mentra-Snack/index.html" class="bg-green-500 hover:bg-green-600 text-white font-black px-4 py-2.5 sm:px-6 sm:py-3 rounded-xl transition-transform hover:scale-105 active:scale-95 shadow-lg text-sm sm:text-base t-playBtn">PLAY ▶</a>
-              </div>
-            </div>
-          </div>
-
-        </div>
+      <div class="games-head">
+        <h3 id="t-gamesTitle">Your Games Collection</h3>
       </div>
-    </div>
+      <div class="games-grid" id="gamesGrid"></div>
+    </section>
   </main>
 
-  <footer class="w-full text-center py-6 mt-auto z-10 relative">
-    <div class="flex flex-col items-center justify-center gap-4">
-      <a href="https://mentra-tech.pages.dev/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-full glass-panel text-sm font-bold text-gray-800 dark:text-gray-200 hover:text-brandBlue transition-all hover:scale-105 shadow-md">
-        <span id="t-companyBtn">Visit MentraTech</span>
-      </a>
-      <p class="text-xs sm:text-sm font-bold text-gray-500" id="t-copyright">© 2026 MentraTech Software Solutions. All rights reserved.</p>
-    </div>
+  <footer class="footer">
+    <a href="https://mentra-tech.pages.dev/" target="_blank" rel="noopener noreferrer" class="company-link glass">
+      <span id="t-companyBtn">Visit MentraTech</span>
+    </a>
+    <p id="t-copyright">© 2026 MentraTech Software Solutions. All rights reserved.</p>
   </footer>
 
-  <script>
-    /* 1. Theme Management */
-    const htmlEl = document.documentElement;
-    const themeBtn = document.getElementById('themeToggleBtn');
-    let currentTheme = localStorage.getItem('MentraSuite_Theme') || 'dark';
+  <!-- install help (iOS / browsers without the native prompt) -->
+  <div id="installModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="t-installTitle">
+    <div class="modal-card glass">
+      <div class="onboard-logo" aria-hidden="true">M</div>
+      <h2 id="t-installTitle">Install MentraSuite</h2>
+      <p id="t-installIntro" class="sub"></p>
+      <ol id="installSteps" class="steps"></ol>
+      <p id="installNote" class="note"></p>
+      <button type="button" id="installCloseBtn" class="btn-primary"><span id="t-gotIt">Got it</span></button>
+    </div>
+  </div>
 
-    function applyTheme(theme) {
-      if (theme === 'dark') { htmlEl.classList.add('dark'); themeBtn.innerText = '☀️'; }
-      else { htmlEl.classList.remove('dark'); themeBtn.innerText = '🌙'; }
-    }
-    function toggleTheme() {
-      currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
-      localStorage.setItem('MentraSuite_Theme', currentTheme);
-      applyTheme(currentTheme);
-    }
-    applyTheme(currentTheme);
+  <!-- toast (offline / update / installed) -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite">
+    <span id="toastMsg"></span>
+    <button type="button" id="toastAction" class="toast-action hidden"></button>
+  </div>
 
-    /* 2. Ranks & Translations */
-    const ranks = [
-      { min: 0, max: 999, nameEn: "Novice", nameAr: "مبتدئ", quoteEn: "Every champion was once a beginner. Start playing!", quoteAr: "بداية الطريق.. أظهر لنا ما يمكنك فعله!" },
-      { min: 1000, max: 499999, nameEn: "Bronze I", nameAr: "برونزي 1", quoteEn: "Good start! Keep pushing your limits.", quoteAr: "تحمية جيدة، لكنك ما زلت في البداية." },
-      { min: 5000, max: 1499999, nameEn: "Bronze II", nameAr: "برونزي 2", quoteEn: "You are getting the hang of it.", quoteAr: "بدأت تفهم اللعبة، لكن الأصابع بدأت تتعب، صح؟" },
-      { min: 15000, max: 299999, nameEn: "Bronze III", nameAr: "برونزي 3", quoteEn: "Getting warmer! Bronze mastery achieved.", quoteAr: "تجاوزت البرونز.. الآن يبدأ الجد." },
-      { min: 30000, max: 5999999, nameEn: "Silver I", nameAr: "فضي 1", quoteEn: "Things are getting serious now!", quoteAr: "السرعة زادت! ركز ولا ترفع عينك عن الشاشة." },
-      { min: 60000, max: 11990999, nameEn: "Silver II", nameAr: "فضي 2", quoteEn: "Great reflexes and sharp mind!", quoteAr: "عرق جبينك ونقرات أصابعك بدأت تؤتي ثمارها." },
-      { min: 120000, max: 24999999, nameEn: "Silver III", nameAr: "فضي 3", quoteEn: "You're on fire! Almost Gold.", quoteAr: "أنت رسميًا مدمن لهذه اللعبة! الذهب يناديك." },
-      { min: 250000, max: 49999999, nameEn: "Gold I", nameAr: "ذهبي 1", quoteEn: "Golden! You have true talent.", quoteAr: "بريستيج ذهبي! أنت لا تلعب للتسلية الآن، أنت تنافس." },
-      { min: 500000, max: 99999999, nameEn: "Gold II", nameAr: "ذهبي 2", quoteEn: "Nothing can stop you now.", quoteAr: "نصف مليون نقطة؟! تليفونك بدأ يسخن في يدك!" },
-      { min: 1000000, max: 24999999, nameEn: "Gold III", nameAr: "ذهبي 3", quoteEn: "Mastery is just around the corner.", quoteAr: "المليون! أصابعك أصبحت تتحرك تلقائياً من حفظ السرعة." },
-      { min: 2500000, max: 499999999, nameEn: "Platinum", nameAr: "بلاتيني", quoteEn: "A true gamer. Flawless execution.", quoteAr: "رتبة بلاتينية.. أنت جالس على الأريكة منذ ساعات، أليس كذلك؟" },
-      { min: 5000000, max: 9999999999, nameEn: "Diamond", nameAr: "ماسي", quoteEn: "Shining bright! Elite status unlocked.", quoteAr: "5 ملايين! شاشة تليفونك تشهد على صمود أسطوري." },
-      { min: 10000000, max: 29999999999, nameEn: "Master", nameAr: "محترف تليفون", quoteEn: "You make it look incredibly easy.", quoteAr: "10 ملايين! تليفونك أصبح جزءاً من يدك.. أداء مرعب!" },
-      { min: 30000000, max: 999999999999, nameEn: "Grandmaster", nameAr: "سيد الشاشة", quoteEn: "Absolute legend in the making.", quoteAr: "رتبة ملوك الصبر والتركيز! تخطيت الـ 30 مليون!" },
-      { min: 100000000, max: Infinity, nameEn: "Mentra God", nameAr: "إله مينترا (مخترق حاجز الـ 100M)", quoteEn: "Unbelievable! You have conquered the MentraVerse!", quoteAr: "100 مليون؟! مستحيل! أنت لم تترك التليفون منذ أيام! لقد غزوت الكون الحسابي!" }
-    ];
-
-    let currentGlobalRankQuoteEn = "";
-    let currentGlobalRankQuoteAr = "";
-
-    function calculateRankAndProgress(totalXP) {
-      let currentRank, nextRank; let progressPercent = 0;
-      for (let i = 0; i < ranks.length; i++) {
-        if (totalXP >= ranks[i].min && totalXP <= ranks[i].max) {
-          currentRank = ranks[i]; nextRank = ranks[i + 1] ? ranks[i + 1] : null;
-          if (nextRank) progressPercent = ((totalXP - currentRank.min) / (currentRank.max - currentRank.min)) * 100;
-          else progressPercent = 100;
-          break;
-        }
-      }
-      currentGlobalRankQuoteEn = currentRank.quoteEn; currentGlobalRankQuoteAr = currentRank.quoteAr;
-      const lang = currentLang;
-      document.getElementById("currentRankDisplay").innerText = lang === 'ar' ? currentRank.nameAr : currentRank.nameEn;
-      document.getElementById("nextRankDisplay").innerText = nextRank ? (lang === 'ar' ? nextRank.nameAr : nextRank.nameEn) : (lang === 'ar' ? "الحد الأقصى" : "MAXED");
-      document.getElementById("motivationalQuote").innerText = lang === 'ar' ? currentRank.quoteAr : currentRank.quoteEn;
-      setTimeout(() => { document.getElementById("rankProgressBar").style.width = progressPercent + "%"; }, 500);
-    }
-
-    const translations = {
-      en: {
-        dir: "ltr", switchBtn: "عربي", logo: "MentraSuite", welcomeTitle: "Welcome to the Hub!", welcomeSub: "Create your universal gaming profile",
-        nameLabel: "Player Name", avatarLabel: "Select Avatar", startBtn: "ENTER ARCADE", hello: "Welcome Back,", editProfile: "Edit Profile",
-        totalXpLabel: "Total XP", currentRankLabel: "Current Rank", nextRankLabel: "Next Rank", gamesTitle: "Your Games Collection",
-        desc2048: "Merge numbers and reach the ultimate tile.", score2048Label: "Best Score (XP)",
-        pacmanDesc: "Classic arcade with a cyberpunk twist.", pacmanScoreLabel: "High Score (XP)",
-        trexDesc: "Dodge cactus and pterodactyls in the desert.", trexScoreLabel: "Best Run (XP)",
-        birdDesc: "Tap to flap and avoid the pipes. Warning: Hard!", birdScoreLabel: "Pipes Cleared (XP)",
-        boxDesc: "Stack the blocks as high as you can.", boxScoreLabel: "Highest Tower (XP)",
-        spaceDesc: "Survive the cosmic battle and destroy enemies.", spaceScoreLabel: "Space Score (XP)",
-        tetrisDesc: "Drop blocks, clear lines, and score high.", tetrisScoreLabel: "Tetris Score (XP)",
-        memoryDesc: "Flip cards and find matching pairs quickly.", memoryScoreLabel: "Best Memory (XP)",
-        snakeDesc: "Eat apples, grow longer, and don't hit the walls!", snakeScoreLabel: "Longest Snake (XP)",
-        playBtn: "PLAY", companyBtn: "Visit MentraTech", copyright: "© 2026 MentraTech Software Solutions. All rights reserved.",
-        installBtn: "Install App"
-      },
-      ar: {
-        dir: "rtl", switchBtn: "English", logo: "مينترا سويت", welcomeTitle: "مرحباً بك في المنصة!", welcomeSub: "أنشئ ملفك الشخصي الموحد للألعاب",
-        nameLabel: "اسم اللاعب", avatarLabel: "اختر شخصيتك (الأفاتار)", startBtn: "دخول صالة الألعاب", hello: "مرحباً بعودتك،", editProfile: "تعديل الملف",
-        totalXpLabel: "إجمالي النقاط (XP)", currentRankLabel: "التصنيف الحالي", nextRankLabel: "التصنيف القادم", gamesTitle: "مجموعة ألعابك",
-        desc2048: "ادمج الأرقام للوصول إلى المربع النهائي.", score2048Label: "أفضل نتيجة (XP)",
-        pacmanDesc: "لعبة الأركيد الكلاسيكية بلمسة سايبر بانك.", pacmanScoreLabel: "أعلى نتيجة (XP)",
-        trexDesc: "تفادى الصبار والديناصورات الطائرة في الصحراء.", trexScoreLabel: "أفضل جولة (XP)",
-        birdDesc: "اقفز وتفادى الأنابيب. تحذير: لعبة صعبة!", birdScoreLabel: "أعلى الأنابيب (XP)",
-        boxDesc: "رص المكعبات وبناء أعلى برج ممكن.", boxScoreLabel: "أعلى برج (XP)",
-        spaceDesc: "ابق على قيد الحياة في المعركة الفضائية ودمر الأعداء.", spaceScoreLabel: "نقاط الفضاء (XP)",
-        tetrisDesc: "قم بترتيب المكعبات ومسح الخطوط للحصول على النقاط.", tetrisScoreLabel: "نقاط تيتريس (XP)",
-        memoryDesc: "اقلب البطاقات واعثر على الأزواج المتطابقة بسرعة.", memoryScoreLabel: "أفضل ذاكرة (XP)",
-        snakeDesc: "كُل التفاح، ازدد طولاً، ولا تصطدم بالجدران!", snakeScoreLabel: "أطول ثعبان (XP)",
-        playBtn: "العب", companyBtn: "زيارة مينترا تك", copyright: "جميع الحقوق محفوظة © 2026 لـ MentraTech Software Solutions.",
-        installBtn: "تثبيت التطبيق"
-      }
-    };
-
-    let currentLang = localStorage.getItem("MentraSuite_Lang") || "en";
-
-    function applyLanguage(lang) {
-      const t = translations[lang]; htmlEl.lang = lang; htmlEl.dir = t.dir;
-      document.getElementById("langSwitcherBtn").innerText = t.switchBtn;
-      document.getElementById("t-logo").innerText = t.logo; document.getElementById("t-welcomeTitle").innerText = t.welcomeTitle;
-      document.getElementById("t-welcomeSub").innerText = t.welcomeSub; document.getElementById("t-nameLabel").innerText = t.nameLabel;
-      document.getElementById("t-avatarLabel").innerText = t.avatarLabel; document.getElementById("t-startBtn").innerText = t.startBtn;
-      document.getElementById("t-hello").innerText = t.hello; document.getElementById("t-editProfile").innerText = t.editProfile;
-      document.getElementById("t-totalXpLabel").innerText = t.totalXpLabel; document.getElementById("t-currentRankLabel").innerText = t.currentRankLabel;
-      document.getElementById("t-nextRankLabel").innerText = t.nextRankLabel; document.getElementById("t-gamesTitle").innerText = t.gamesTitle;
-      
-      document.getElementById("t-2048Desc").innerText = t.desc2048; document.getElementById("t-2048ScoreLabel").innerText = t.score2048Label;
-      document.getElementById("t-pacmanDesc").innerText = t.pacmanDesc; document.getElementById("t-pacmanScoreLabel").innerText = t.pacmanScoreLabel;
-      document.getElementById("t-trexDesc").innerText = t.trexDesc; document.getElementById("t-trexScoreLabel").innerText = t.trexScoreLabel;
-      document.getElementById("t-birdDesc").innerText = t.birdDesc; document.getElementById("t-birdScoreLabel").innerText = t.birdScoreLabel;
-      document.getElementById("t-boxDesc").innerText = t.boxDesc; document.getElementById("t-boxScoreLabel").innerText = t.boxScoreLabel;
-      document.getElementById("t-spaceDesc").innerText = t.spaceDesc; document.getElementById("t-spaceScoreLabel").innerText = t.spaceScoreLabel;
-      
-      document.getElementById("t-tetrisDesc").innerText = t.tetrisDesc; document.getElementById("t-tetrisScoreLabel").innerText = t.tetrisScoreLabel;
-      document.getElementById("t-memoryDesc").innerText = t.memoryDesc; document.getElementById("t-memoryScoreLabel").innerText = t.memoryScoreLabel;
-      
-      document.getElementById("t-snakeDesc").innerText = t.snakeDesc; document.getElementById("t-snakeScoreLabel").innerText = t.snakeScoreLabel;
-
-      document.getElementById("t-companyBtn").innerText = t.companyBtn; document.getElementById("t-copyright").innerText = t.copyright;
-      
-      // Update Install Button Text
-      const installTextEl = document.getElementById("t-installBtn");
-      if(installTextEl) installTextEl.innerText = t.installBtn;
-
-      document.querySelectorAll(".t-playBtn").forEach(el => el.innerText = t.playBtn + " ▶");
-
-      if (currentGlobalRankQuoteEn !== "") {
-        document.getElementById("motivationalQuote").innerText = lang === 'ar' ? currentGlobalRankQuoteAr : currentGlobalRankQuoteEn;
-        let currentXp = parseInt(document.getElementById("totalXpDisplay").innerText) || 0; calculateRankAndProgress(currentXp);
-      }
-    }
-
-    function toggleLanguage() {
-      currentLang = currentLang === "en" ? "ar" : "en"; localStorage.setItem("MentraSuite_Lang", currentLang); applyLanguage(currentLang);
-    }
-
-    /* 3. Avatars */
-    const avatars = ['😎', '🤖', '👻', '👽', '🐱‍👤', '🦁', '🦊', '🐼'];
-    let selectedAvatar = '🤖';
-    const avatarContainer = document.getElementById('avatarContainer');
-    avatars.forEach(emoji => {
-      const btn = document.createElement('button');
-      btn.className = `avatar-btn w-10 h-10 sm:w-12 sm:h-12 text-xl sm:text-2xl bg-white/50 dark:bg-black/50 border-2 border-transparent rounded-xl flex items-center justify-center transition-all cursor-pointer ${emoji === selectedAvatar ? 'selected' : ''}`;
-      btn.innerText = emoji;
-      btn.onclick = () => { document.querySelectorAll('.avatar-btn').forEach(b => b.classList.remove('selected')); btn.classList.add('selected'); selectedAvatar = emoji; };
-      avatarContainer.appendChild(btn);
-    });
-
-    /* 4. DB & Logic */
-    const dbName = "MentraSuite_DB"; const storeName = "UserData"; let db;
-    const request = indexedDB.open(dbName, 2);
-    request.onupgradeneeded = (event) => { db = event.target.result; if (!db.objectStoreNames.contains(storeName)) db.createObjectStore(storeName, { keyPath: "id" }); };
-    request.onsuccess = (event) => { db = event.target.result; checkUserProfile(); loadScores(); };
-
-    function checkUserProfile() {
-      const store = db.transaction([storeName], "readonly").objectStore(storeName);
-      store.get("profile").onsuccess = (e) => {
-        if (e.target.result && e.target.result.name) showDashboard(e.target.result.name, e.target.result.avatar); else showOnboarding();
-      };
-    }
-
-    function saveProfile() {
-      const nameInput = document.getElementById('playerName').value.trim();
-      if(!nameInput) return alert(currentLang === 'ar' ? "الرجاء إدخال اسمك!" : "Please enter your name!");
-      const store = db.transaction([storeName], "readwrite").objectStore(storeName);
-      store.put({ id: "profile", name: nameInput, avatar: selectedAvatar });
-      showDashboard(nameInput, selectedAvatar);
-    }
-
-    function loadScores() {
-      const store = db.transaction([storeName], "readonly").objectStore(storeName);
-      let totalXP = 0; let fetchesCompleted = 0; const totalGames = 9; 
-      
-      function checkAllFetched() {
-        fetchesCompleted++;
-        if(fetchesCompleted === totalGames) {
-           document.getElementById('totalXpDisplay').innerText = totalXP; calculateRankAndProgress(totalXP);
-        }
-      }
-
-      function loadGame(id, displayId, multiplier = 1) {
-        store.get(id).onsuccess = (e) => {
-          if(e.target.result) {
-            let rawScore = parseInt(e.target.result.value) || 0;
-            document.getElementById(displayId).innerText = rawScore;
-            totalXP += (rawScore * multiplier);
-          }
-          checkAllFetched();
-        };
-      }
-
-      loadGame("best_score", "score2048Display");
-      loadGame("pacman_best_score", "pacmanScoreDisplay");
-      loadGame("trex_best_score", "scoreTrexDisplay");
-      loadGame("bird_best_score", "scoreBirdDisplay", 100);
-      loadGame("box_best_score", "scoreBoxDisplay", 50);
-      loadGame("space_best_score", "scoreSpaceDisplay");
-      loadGame("tetris_best_score", "scoreTetrisDisplay");
-      loadGame("memory_best_score", "scoreMemoryDisplay");
-      loadGame("snake_best_score", "scoreSnakeDisplay", 10);
-    }
-
-    function resetProfile() {
-      db.transaction([storeName], "readwrite").objectStore(storeName).delete("profile");
-      document.getElementById('playerName').value = ''; showOnboarding();
-    }
-
-    /* 5. View States */
-    const onboardingEl = document.getElementById('onboardingSection'); const dashboardEl = document.getElementById('dashboardSection');
-    function showOnboarding() {
-      dashboardEl.classList.add('hidden'); dashboardEl.classList.remove('flex');
-      onboardingEl.classList.remove('hidden'); setTimeout(() => { onboardingEl.classList.remove('scale-95', 'opacity-0'); onboardingEl.classList.add('scale-100', 'opacity-100'); }, 50);
-    }
-    function showDashboard(name, avatar) {
-      onboardingEl.classList.add('scale-95', 'opacity-0'); onboardingEl.classList.remove('scale-100', 'opacity-100');
-      setTimeout(() => {
-        onboardingEl.classList.add('hidden'); document.getElementById('dashName').innerText = name; document.getElementById('dashAvatar').innerText = avatar;
-        dashboardEl.classList.remove('hidden'); dashboardEl.classList.add('flex', 'animate-fade-in');
-      }, 300);
-    }
-
-    window.onload = () => { applyLanguage(currentLang); };
-
-    /* 6. PWA & Service Worker Logic */
-    let deferredPrompt;
-    const installBtn = document.getElementById('installAppBtn');
-
-    // تسجيل الـ Service Worker
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js')
-          .then(reg => console.log('Service Worker Registered!', reg.scope))
-          .catch(err => console.error('Service Worker Registration Failed!', err));
-      });
-    }
-
-    // التقاط حدث قبل التثبيت لإظهار الزر
-    window.addEventListener('beforeinstallprompt', (e) => {
-      // منع المتصفح من إظهار الإشعار الافتراضي
-      e.preventDefault();
-      deferredPrompt = e;
-      // إظهار زر التثبيت
-      installBtn.classList.remove('hidden');
-      installBtn.classList.add('flex');
-    });
-
-    // التعامل مع ضغطة زر التثبيت
-    installBtn.addEventListener('click', async () => {
-      if (!deferredPrompt) return;
-      // إظهار نافذة التثبيت الرسمية
-      deferredPrompt.prompt();
-      // انتظار القرار
-      const { outcome } = await deferredPrompt.userChoice;
-      console.log(`User response to the install prompt: ${outcome}`);
-      deferredPrompt = null;
-      // إخفاء الزر بعد الاختيار
-      installBtn.classList.add('hidden');
-      installBtn.classList.remove('flex');
-    });
-
-    // التأكد من اختفاء الزر إذا تم التثبيت بنجاح
-    window.addEventListener('appinstalled', () => {
-      installBtn.classList.add('hidden');
-      installBtn.classList.remove('flex');
-      deferredPrompt = null;
-      console.log('MentraSuite has been installed successfully!');
-    });
-
-  </script>
+  <noscript><p style="text-align:center;padding:24px">Please enable JavaScript to use MentraSuite.</p></noscript>
+  <script src="assets/hub.js"></script>
 </body>
 </html>
